@@ -1,0 +1,9 @@
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/AArch64
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib
+-I/home/luan/unixnu/UniXNU/package/Build/UniXNU/DEBUG_CLANGPDB/AARCH64/MdePkg/Library/CompilerIntrinsicsLib/CompilerIntrinsicsLib/DEBUG
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Test/UnitTest/Include
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Test/Mock/Include
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/MipiSysTLib/mipisyst/library/include
+-I/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/AArch64

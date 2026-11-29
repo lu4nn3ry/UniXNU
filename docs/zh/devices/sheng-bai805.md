@@ -522,74 +522,46 @@ Xiaomi Pad 6S Pro 12.4 uses shared SM8550 support and board-owned storage, input
 - The current sheng iPadOS 27 image boots and accepts touch interaction, and shader priming covers 280 of 280 selected libraries. Foreground and room-worker 64 MiB allocations still overlap. Focused latency capture retains full-width runtime memory phases, command and pass timings, paired callbacks and allocation roles. GPU pixel collection and per-frame content scans are disabled.
 - The kernel GPU ring keeps submission, retirement, display arrival, fence, latch, build identity and the render server's render, encode and completion thread identities; client processes forward nothing else. The decoders read only these records and write touch-window subsets.
 - check-gpu-trace.py checks that Turnip's GMEM swap trace \(passes, transfers, attachments\) leaves only the render server, and the kernel store keeps events 36, 37 and 44.
-- AdrenoMetal carries 25 patches over metal2vulkan 963f0e64. The lowering thread, commit submission and pipeline warm pass are off by default and sheng-metal-flow=1 enables them for testing. They showed no measured frame rate gain, and one of four boots with them stopped presenting at the logo. pipeline\_waits stays Exact because the upstream default drops draws of a pipeline not made in time.
-
-### å®Œæˆæ¡ä»¶
-
-- GPU submissions complete, mapping/fence handling is correct, a known image renders, and the selected Metal client presents it.
-
-### å½“å‰èŒƒå›´
-
-- A740 coverage depends on the selected firmware and OS ABI; board qualification requires its own memory and power evidence.
-
-### ä¸‹ä¸€æ­¥
-
-- Qualify concurrent Metal clients, repeated preemption, rendered pixels and frame pacing on sheng with iPadOS 27.
-- Run third-party Metal applications with cryptid 0 on the metal2vulkan 963f0e64 build. Find why backboardd stopped presenting with sheng-metal-flow=1 before enabling any of its three paths.
-
-### è¯æ®
-
-- `host`: [Address/undefined-behavior checks pass for ring packets, preemption power sequencing, per-ring tables, queue FIFO, fence-history rollover and CPU-table fallback. Kernel, board, Turnip and Metal bridge builds target arm64e iPadOS 27. Hardware qualification of these changes is pending.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/reports/ipados27-gpu.md)
-  Command: <code>python3 scripts/check-native-adreno-scheduling.py</code>. Revision: `509bd695c4f58dab8d2d005d1b92f5ba85312595`.
-- `device`: [iPadOS 27 build 24A446, capture 532856a9, panicked while idle on the home screen. The interrupted stack reached lck\_mtx\_unlock\_contended from native\_adreno\_preempt\_irq via gpuIrq. The board now queues preemption completion on a serialized thread call.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/package/GpuPowerProbe.cpp)
-  Command: <code>fastboot boot sch1.img</code>. Revision: `8fcf9a4e0f3c5a23a820f85fd25189e2c7e83f87`.
-- `device`: [Boot 5cfa7b18a recorded a responsive desktop through 360 s with deferred CP preemption and cross-core stack sampling disabled.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/reports/ipados27-touch-frame-gaps.md)
-  Command: <code>fastboot boot sch2.img</code>. Revision: `8ec842f38c21ef1d73e12000fae16df7442e0c73`.
-- `host`: [The patch series check passes for 25 patches over metal2vulkan 963f0e64. The frontend host check passes through the scanout presenter on Apple M1 through MoltenVK with the lowering thread, commit submission and warm pass enabled. The Turnip host simulation does not link, so its driver cache and plugin bridge phases did not run.](https://github.com/UniXNU/AdrenoMetal/tree/c333f988df1196a19abbe756f6e199984300a487/bridge/patches)
-  Command: <code>python3 scripts/check-metal2vulkan-pin.py --latest; python3 scripts/check-native-metal-frontend-host.py</code>. Revision: `642c4fef77c28c5f9f32a3eb862fe8bea9ed0339`.
-- `device`: [iPadOS 27 build 24A446, same manual sequence in each boot. sheng-metal-flow=0: fps average 72.1 and 68.2, low 41.5 and 35.2. sheng-metal-flow=1: fps average 67.4 and 73.2, low 30.5 and 32.3. No swap-to-GPU delay data. A further sheng-metal-flow=1 boot did not reach the desktop: backboardd stopped at 4 commits about 81 s after the boot marker, with the warm pass at 1271 records and no panic. No stacks were captured, so its cause is unknown. In all sheng-metal-flow=1 boots the warm pass added no driver data.](https://github.com/UniXNU/AdrenoMetal/blob/6d7f73437087c57ee54a41adceb1735daaea405e/bridge/NativeMetalObjects.rs)
-  Command: <code>fastboot boot m2v-flow-off.img; fastboot boot m2v-flow-on.img</code>. Revision: `8d96e320996cdf33aa739ad8bf336cff0459a268`.
-
-## bluetooth {#bluetooth}
-
-`device-verified`
-
-ç»„ä»¶: `QcaBluetooth`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- WCN7850 firmware and NVM pinned by firmware/bluetooth/manifest.json.
-- Linux reference https://github.com/ianchb/sm8550-mainline at 1fb56e66091e71160d7c7f8e13b065d5b6ab8b8c and https://github.com/ianchb/debian-sheng.
-- Original iPadOS 27 build 24A446 bluetoothd and BlueTool for native ABI adaptation.
-
-### é…ç½®
-
-- UART14 is QUP2 SE6 at 0x898000, GIC INTID 493, wrapper 0x8c0000 and apps-SMMU stream 0x423; CTS/RTS/TX/RX use GPIO 76/77/78/79 and BT\_EN uses GPIO 81.
-- The board's 3.2 Mbaud operating rate uses a 51.2 MHz serial source and 16x oversampling.
-- package/BluetoothFirmware.h and stage-bluetooth-firmware.py share firmware/qca under the Data addon.
-- sheng-bluetooth=1 starts the bound UART14 worker after Data addon installation; log-bluetooth=1 enables initialization messages. The drivers/QcaBluetooth submodule or an explicit --local-module checkout supplies kernel and runtime sources.
-
-### æ“ä½œæ­¥éª¤
-
-- Stage firmware with scripts/stage-bluetooth-firmware.py OUTPUT --source FIRMWARE\_QCA\_DIRECTORY.
-- Run scripts/check-wcn-power.py and scripts/check-bluetooth-board.py ASSEMBLED\_TREE after changing shared power.
-- Build the protocol, GENI DMA and Skywalk sources with the selected arm64e kernel command, then package BlueTool and the native controller adapter.
-- Boot the integrated image with log-bluetooth=1, then check pairing, reconnection, audio, sleep and recovery.
-
-### å¼€å‘ç»éªŒ
-
-- On iPadOS 27.0.1 \(24A446\) the device pairs AirPods Pro, reconnects after reboot without pairing again, toggles power, plays A2DP at normal volume and quality, and shows noise control and battery. Music over Bluetooth during 2.4 and 5 GHz speed tests stays normal.
-- WcnPower records independent WLAN and Bluetooth ownership of the six shared supplies; the last owner releases them. Bluetooth-only startup omits the PCIe NoC vote. Wi-Fi startup uses this ownership interface.
-- The firmware VFS reader waits for Data addon installation, accepts controller firmware names, bounds file size and rejects short reads.
-- The protocol core uses the byte-identical Linux btqca.c initialization through namespaced host services. H4 backpressure retains input, and IBS control bytes enter only between TX packets.
-- The GENI engine provides bounded DMA buffers, deferred IRQ work, wire drain checks, quiesce/resume and error reporting. UART.SK and BlueTool sources compile for the 27 target.
-- BluetoothProbe binds UART14 clocks, 32 KiB of DMA buffers through the firmware-managed bypass bank, IRQ 493 and GPIO79 wake. The 64-bit physical DMA addresses use the same shared mapping planner as touch and audio; Bluetooth uses no private page tables. Shared configuration locks preserve touch and audio resources; GIC routes dispatch directly to registered handlers. Hardware faults abort command waiters immediately.
-- The version-locked 27 adapter selects type zero, clears vendor hooks, preserves generic callbacks and skips the empty H4 pre-stop hook. Real HCI reports supply eleven capabilities, including coded and 2M PHY; an asynchronous 0x203b query supplies up to six native advertising sets. Model, cache, lower flags and broadcaster mode agree.
-- The board publishes a bluetooth IOService before userland starts, with H4 encoding, 3.2 Mbaud and a private stable MAC. Public addresses use network order and convert to Linux bdaddr\_t at initialization. The runtime signs three arm64e binaries, preserves bluetoothd entitlements and uses read-only system-path overlays; BlueTool runs as root with transactions enabled.
-- The kernel archive and runtime builder accept the same resolved QcaBluetooth checkout. UART clock-restore failures end the transport, preserve the hardware error and stop command waits and wake retries. The board startup entry uses C linkage to match the late platform probe. The archive record hashes the Bluetooth board, core, shim and SoC inputs before kernel linkage.
-- Controller shutdown and faults clear the UART.SK queues, wake both rings and return the controller error from sync callbacks before data movement. In-flight notifications retain both rings until disconnect can release them.
-- BlueTool starts the controller by reading kern.qbt\_power\_on because its sandbox denies sysctl writes; connecting to UART.SK also starts a stopped controller. Closing state belongs to the nexus that owns the session, so a channel torn down after its control socket closed cannot block the next connection.
-- Extended scanning uses 0x2041 and 0x2042, because the controller rejects legacy scan commands once extended advertising commands have been used. Apple's scan extension stays off because it has no type zero backend.
+- AdrenoMetal carries 25 patches over metal2vulkan 963f0e64. The lowering thread, commit submission and pipeline warm pass are off by default and sheng-metal-flow=1 enables them for testing. They showed no measured frame rate gain, and one of four boots with them stopped€Rã»ë×ÍÏ›/RF»ˆıGµ¿©Yv¹t4Œm´‚;“ê³uKÚœë\¹£|
+÷CƒHÜpÄOî=ÀrX¦Dnd¹#—á©³3klê‘Û0ÈÁ.e\	ÍD5Ë‰[“`Ó@‡¨}Mú Sç)M˜Íªİ¸õ¸¢<}«ÿğlî?XñÓwîãp8tApºØQ2ŒÄ±íŸs°!§ì&¦^†4ß45mr«¡óİÈ-²‘n¨ÅPõïrÇ¦Ì#”÷Zlê›àÇ#¼½4º.3iv˜²à3BÙÖ`;a[¡5s°Q²@ã³›°‡áÃ¶Ô4'SWÑ_›wİØÏ©èÅëçÑœËîàİW	Û‰ğAœ5(™$˜më-Ì¥Äápg^$GlûZ”(ZÏYÉİOŞ¡,TËéÃó¨ù-›²éèÁ˜rdòÊÇ‘ë°õŠ¤¥6óËÏ1Aú4(ø	NÕ÷¸àÍÅw¡œÙßîLCN›Ö7QÈØLo¨‹š–ìG¶™î‡İtÚ”„lˆè­~Î­Æ´÷6´×8¦,l“ImÖ´hof[0'©3¦7ùNZ“ °ò“OŞ&ĞğXÛÀ“Çø¸óíu¿LMçH_ã©I#EçĞÄÜíÊ„9_ç(xP²X,iˆÔ£M~fÒ°©*·OÔúçÀş1¥½ÜÀCªùvÿ…?õ‘6eÂÃ£GCÙØBe‚Jºğ%xïæ.c7F»waşèÀRˆ’­MC 	uÌ¯¹‹H3ÎcÛ‹nmÏ"`zª¦ÙãùìÃ…ØSƒF¥ÎùBËØK	ùHM6ö“X<d½“¾‚PÒÄº`inhaj†m57ùÏˆpêûyS>9ˆYÚ&¾S’Ç‘-7m´)	s¿¢¯
+²("úĞFõ.Â+f¸Šnƒ™8®ªã}4M@6Uº ¦á•^ƒµ÷q‚ïXö¿O¦¨„GˆÄ‹Fåß%;‚Í0¶³Õ`‹[±C›°Á}ââ-²)½ÇC˜-7ªY`rÒoüÊW+XµÔ˜ì0Â½9dƒ·¡È—Íæ3=Ÿ³ğQŸM(âÚğ½eJ:”J&„1ãCCŸÜ·e†&ÜG{¨®Uô>ğéÄ³ëêøàjmÚüÿé¿ø×øÅ×ÿêgÛÅ•Â´?‚*áÎb\<‚ŸáşÅ>«ã¹bõÑ|Ò¶®q@z4Å„	a¬u “ßüÿñíâğg!ÿàşä|íoş¥?}ëG/¼÷ş{Æ“´íÏIêüäGôh¢ï£H?~”Æ~”5¤=ñ±'üÕW^üñWÿÖ_ûÜkŸâğëßøÎçß{°¾ôéÏ|w_¸ƒÃanÂ¦ziãœgöb¢~€3ïïø±‹1ï„8ÔÂØ°;6V=Ï9¥~&¿ÔÌ<şx\ñæßµ·ï}ğÒ×¿ñ}îµOqxç©g^üü³Ïã¥çŸÀã·.zİ$‹–QY­G¿
+Pr¿¥çæõ8¾“äN ;!—°¿¸ &ĞÓ‰»«¡ÁÇÕ­ğŒéÇ»;ŠGoxáã×øáOŞC­õÅNŞ¿ªö©Wïà±ËC×Õ~×œ¨Ö˜Û,!÷hëğŠl«ÍVgœcçDd+—zibShïÕÑ	^v†â™™QµéCuÎËB–5f!s±å<@ë’—g„œĞÎÇ.xî™Çñ½?½g¸ãñ[‡­¡æ…œB‘|¥lâä3£=Ög²ç©5rLPkÑ;…¶cN6Ä!Îš4ÿ,ª·ü¦%ŠØæ<Ê¼QızOû—¥,6p ”œ`Š‰8ô„D,ÆõÜ¬!!À#;Ùí§:·ïêĞMhËô~ğ;Óº#OégmüwÁhSFt-jÙ²ûÆ;¯-qØ)'Ä¡¥®WO9CÊs .„G‹¬”J¸¤¦°,2dcN®‘¨Hÿ¥œ_dËÙ§]Óš¡QŸ…2XÕY›Ü½gÒî>>IÍæB^,Ö©¥if•xpÄÃ9âî¨ÉÍ›{`?&XêÚ3¥·èNÿ“ T‡]»ó©ÙîwÈdrÒØÌÊo/ÆµJŠî}xÎİ7\éÈÕÖCˆC…,tBƒ´Fû#ˆÃ—H'\ÂÔ"cÍò$5j¥š3¶(^;ò±ñÍ»ÔyGjrú I`áx¢VF¯8Gíû¡Äa9C.fşòhâĞ°Á³d[ğEkX°F06ÀÌ]ÔïÍ 'áhÓ
+3×g mÑ¨/D0´¦o5É7Ôô9âPYlˆC(Ñ°ÁG‡5çñ< ‘’°-›ïòxíùéÑdŒÅá æ÷°ë¾xİ7Aaƒò!@ÏĞU}ÚŸ„ıhâ°ìM,ì.|HéÀİ£‰CçÀxsX.…B±¤òì˜pëüğN>¤ThÚÂ=+:HÔfN>ÁŞCO?ÅÙ×ülÄaÈb‡(>¸^ñ“{÷ûz%mîQ$¬Fd‰,?²ÖÌ|Ÿ¸©¹&­œÛ–•	î¨-5ç;=¯î)´4§Ü‡ŞìSóÃ)q(^xúöQ\]¸º®øé;÷G#Õ8œáV(c ıè€?ÍPJ¾nB´&DlÀ5¦iîYØ3cç„ÓLÚ¬ûÈq—£®£Ü¨ÕóQİ÷4{so˜Ğ)qèî¸º®XgD#l±‡‡)´Åêgë¼åàQÌ¡WÛ;Æm×£hÜ–ØSÛB±=h¤™0áSBQÛ¸@+PõÎ½ZG;O‰Ñ½„`mğmàÓ{âp±^¤wLÚ§"³“ƒ-L[#ş,…ÅşÈ,fa9ÙÀ}3ÈEk-±™VtŒ»9±çÉC3?0útßğëÍ5
+.ƒ14¦U ŒzÖ^m6&Úw¼ñe åú†8,<%{+ğ˜FAËˆ‹M‚c[?(Â4G+Í„lZÈ»áœã9ü§-¼“)ƒ«V¬3œ{+eœ¨"Zö:åâ4Ì’œ–Bj´¸Ã•+Ö¸âp3íCƒl"7Ì†õ»ßgÆ¨W,L¯û§¹ñ¼¸¤¶û 3\ÚÃJDØ1çŒ‚®˜©l5Wmm+ì‰¢12$Á+²&Vˆ¹¡dRé9`¢\ib5ˆƒ­(%æã˜RšÆ4¡Øìc8ù Æ¶ší„ÂÁ£wVö”8œóv~kê´—`4eíØTÂkú\%4¦^={[;á^!7Ğ«†Š›„q+ Õ±,+%—×²îKºf”J’‹–æÅÉi›aòSÃéÏé§æ›TgîtmÈÂèZá¶ç§ÿc× !RY²=Ü§C6Âkªˆp:Œ%4)Ö§]xP}+ •‚ÕQÊÕ´&YHù~9ï¨gMÂD<b6«]ù,¤m÷w³)Œ±nÇDÙÄÄq›»èù‘Gí(O“Œ	Ç0EÇİ¡:„D
+Ü¡2Ï¬à~õ€P»æÄ°}F·Ô³á‡8™^i³×Í{HokxfnÊ¹c³6MgÚŒ'l¢š9ÙR¤ö‚è01a‡¬Àj 5518<[^*ªˆû«r|X*ğ`_ùğè(³§ÌğÛ.TóÜE»P›Cx«Ø§h5eÍà.¯ÂüŞ£ùŠí<GM•½‘R»õI·Ş‰ÆÏ÷¢)kEõ•Ìf>N=½¹¿ÖAşóõï¾óå¿ñ·?SÃÅå!ò—†Í´ğÎ–£LùFèÆ”-™®w¹F‚ÎÎğ¤Gh7é37†KsËİ(÷g mY©1´}¥‰ZıáÂÕÕ~½â?ı?}÷†8üYˆÃïıŸü½ÿğµÿú‰·~ôÓÏÇ;œf“øög‰»éıy†ìÌ¹æn½zİèô0z?ğ’	ß#‰OéÌdø´Ãáğî+/>÷İ¿ÿÕ¿y÷SŸ|9ˆÃßüíoİ•İ~ı/~îğòóOàp°X’;òokÕ¸a3¶éähk˜SŞ³ƒX÷S‡“Œ\Û–Şí€Ê¹J_ó³Ún»ª,„GÇ~òŞ{öáë¿ùÛßÒ?úäËA>óÜË¯½üÊ]¼ğìÇpûöa~Ó¼—mšª&§;¸ı¹ñg¶YÀ{ÿuÒ”7#Ì¾dGÎÜÙÌë„hÔ”Œ)ÃíˆTìÿø«Güøí÷qu½¾àM€cõ'yêq\^.[!Ìæ²¹ÅÜ˜Ğh#fl›æÎñÏ¹›+İ½/îÇ.·Ü–8vl†Ív®aÓÃ½½nÜÁ¸ù——yêq«?Ñó 3àö­%
+Ìiär(´¹ø7Ïí±ÜÌlìw9e6eÒ›½w±C‹Út¯6;éPI	šªzƒ»#¬»#œkéõEàx3­0d1w¹†R’*‡Møò¶B£7äÎ©é²İæ1»Bê¤3hŸ4ã¥¥ˆt¢m{¿p÷›ïa1¶6ŠĞ€êùÃ{ÖÑ§áÙs#G¹ qo¹t1gÌA{;~of‰;ûÔˆĞ{š'Æcf;\8åÊ°<$FkŞÉxÔä³Jáé(B1ÃºÖíØÑÄ[)UÏ;¿úÙ¡ûâfí?¶©';—.lë«I}Jh3…Èé¦ğÌtÆ,Ç<Í!lIÂ¹OÚ
+³$J1QÏŠ9Í–Êç5ØÜ‚>¥ëÑWİš3§\¸;ŸF¦nÍÌë4ÄÎ}s»ø410ÌÀ{ï{ˆ‡Õ¶ó®Óè÷Ô@­	Bñİ(z1öVá }cˆ5£²6ıZŸqhÍş±¬TVâÓ¼Xíâ<:«î²Om¿3§“9W«ú,Ú<Ñ8	_>iG¬³s’SùÙÑòÄ³ót8Ö J¸ §í'~2%3]Œ[k&ÓGÌ§¢L»Ï+µNÆÄÅ3˜öišé¾£·æŒºOûVc›¾qwG[~Cş'@)ÌNšib»î®éNÎ¤C‰§;:g–‰¢:›7Ø¦à³‹ul’›¡¨yNÄ¦&ü½°ïÏÈHn¨níìXÓ8C»ş‘Ÿ}ˆëcÅ½wä(·ÎAßXa_•¡0–;¦¦ó*rŒ?Ùfmš°YE'Ì*1&Oj²,Ez'‡OıA``™ç‚qù¼¶Ş O"rj$¯'¿ìÒ'«ã÷®Ğgë=‰	œ#¬µƒöìd!úCÊoš=ŠÛÅN´«ó¶€Ù<ã*œ–èMRÙÉáS³‚;ªG+Ì`[t´×ŠZçŞD%r8>ïÛ0¯Òèâ°·?ûPRkÒØĞE³˜”n”ó<JÕ2r›1é]í6;ğ‰j<™8œWš\MYZ“”e÷Z£w,Çz´èÔ¶ÏÕgg‰XˆyC=¡hÆR¸37¯F
+æ"!œ¼è2¨e+=ÑDM0›¶™Â`\7«½ì
+ÚGöU÷äS}¾Woä`şı(ú•6d›w“õXÉ:“4årA<Ò†,¦DÑà=5†ÔK•Üw¢1±ìb&šs&Ÿää4Mâ¤.BÇS;hßª¸é
+æ‚q¤æ@PrEf›‚–)jªÃ‡ +‚µukM¢/4#ÊáL  <IDATtk!QJ„üRløŸÂ¡)M»fí™õ¬9İAóÙ¶¼ğ¡Z4‡g$ Ÿ‰&ëâo>Ô\|º
+=€xMMõR­9ed¹Â1Õæ†5Ÿ:¯-í½Ğe)°RB8©=±8gjC	"±tAeZ>™Y×œ›Œg*ÿ3è"ÏŒ_6“Â(ØsndÀ¹hqşÍh¥ŒÑİÑGùè@5ÄZè5ãˆ¥ k¿À¼Ø­™áÚãÏ%”ÿºù¤PšOj›œ3z÷G®ˆ½ıÜa3ª¸[&g;QÈ‰gÆ¤N*ôV	%ı#û*kğõ¬áA1Ó!Œ•§ÚŠû„p-íú¤‹á:—dXÊäoÌ†£îN:YÕb“²	Iœ»DlÆ”6=ê<iX°3Ó&›9Ü|S»ÁíO'ôZ…œî"şàFú$(–>ª¢ı­â:JúmwÇµ¥”ŞceÏ­X§¥ÇjÖ;?4™Ó²åfs^"çQËş¨›¨4*ùN%Ö`Ö—E-{ŞWˆT ®@£Ê‚WchßµêÙ ¼3\­9†8¯@Û …®œ– 4âd•;n0ì­pl3—?şÙ™s}kûaâyèx3Ï?GLN„%7äeïn››¸²Ğ}pôÖ@K•şòWşîgÊ…áâr	§[2•Úô q³‚Â¸ğÉœxººmd{:‘hAPißíº[åÅg"qÖû¼b^dÕ­ı®/E&ïŠ\ğê¸ºZQ¿öë_ûîÿj»Š<æj”‰    IEND®B`‚  ‰PNG
+
+   IHDR   d   ˆ   dN­   	pHYs    Òİ~ü  gIDATxÚíİ!KqÇñç/C4Y:®_µ\» Í†[òE-İ…aœm°° XVÁ2†A”‹ŠåL¾†¿áó}	¿Oxâ“""–«m—R´¡lcô7×—³´\m»Ó“ã¶,¦VÉØnÿ_ß?ı$¥hËbŸÃÁ*+‹i¼¼îÛ#Sü¯€  D@€ D@€ D@€ D@€ D@€ D@€ D@€å+EDÌë.…T9#ú»Û«Yš/ÖİÅùYÛÔ•U2¶yzáĞORDÛÔUìŞ«d¬©«¸xôƒÊQ D@€ D@€ D@€ D@€ D@€ D@€ D@€Ñ_¿°//‘ÌU    IEND®B`‚   ‰PNG
+
+   IHDR   d   "   ©ã|%   	pHYs  Ã  ÃÇo¨d  8IDAThŞí™!O1 …_ïÚëîÿd‚‡aI‚ ˆ›š<b`®bÁ9È$ns3—àîŸ5‚Õ'Ş“•ß—×&}fñ¾û{xxœBI—Û›1ÚÏv{Ğ++Q!È·²Ü&!Ş{Ñ`â|O4¨„8'LB¬•2!…h0	ÉòL4˜„äY.jˆò»5DB”?…èÊ"{CÔ
+!1"lÚ®öE#a6m›! x}[7Æ –t‰áüôhhgËxyvŒúú^T&Lîğ²øø1PUÚC¨õ²Ú&!^.™/!TB
+-†\Bœ6u²†j•ë´2D?Š¬1F0¨„ 2¢†(jˆ¢üOHB3_Õã‹h$L3_¡ØTO³ec *e"FW'Ã/ƒ20Gƒ¿‘    IEND®B`‚  ‰PNG
+
+   IHDR      n   #Åã—   	pHYs  Ä  Ä•+  
+bIDAThŞí™Ñ«,ÛQÆUµVwÏŞçÜ‚‰î§€7èÅ
+FEüW}
+y0„<|ôIğ]ÑŠQÄ„@7÷Şsöt¯*j­î}ø²·pÁ9Ì93=_W¯UUß÷Uğ­ï~ï‡ıæÍGŸòœï~ï‡ÿøãş×pg}–7o>úô“O¾Íº:Ïpo"@xf`Du…ˆŸXy¡Çÿ¿<phÍù·ÿüñÜÀ¶µçÎ‡¿LôÂ~	àø
+ /±¼DÓ#~ÎW~ıëÏşéïÿáÇŸşÑşÁ³F,ƒ÷›Lø‹y¾şÜ½B¾ÿƒıì·ÿÏ>¯QK0i0[PT	¦ª={â4w6ÖÍqŞ]w›s]w× Êå²<|)o ‚mœàJ xnhÍ’?wÏoZPL(E3+^-à.ä¿\xE;¨&pœK):pv]wğÈHİ;8Àı,„ƒ h¿ŞĞ};DŞÛ¡GÊ‡ül ßU9éŠ@ú)òı¨H9õ©è/	Ü0¹*x©BDşX;€ìù(·ï8öuÏW•^y¦‘Úâ)ğ‡J>ˆÈWe`¿¶±J~¨’—‘¥-·àèOqºˆÉ+é–›#F4ı$ò¿m<ù_şH&äıAÄQQDFÌñ¾n7ôtIrø/ÿæçˆ*¥LLóD­V
+ZÕ¬<éBA"‡hhAlN4‡hNx#ÂxİVÔ
+V'Ì‘)˜æÀªb
+¦G*Ò‚hŠoí
+í
+~uÀG¾ô¬(†š ¤*eQ–;a…Z‚b`*¨ô¥i‚7h«²Ö`+p¡]ñğ<Oˆ	:êEYî…åËSªAÑLEAZƒmÖ¢<J@×P¼5ˆ\–	5¡ŞU.¯
+ËqY”¥
+sÙ„¢`=	= 5áZàZ@‰,-wbÖ6"¾Lhæ;ãîRXex1X& hæ‰;¬EÕ@\ˆP¼)Ûª´Ö³bš+V•eQ¦¦I˜*Ì%¸˜p'Â¬PE‚¦ÂÕÁ$›@ÌÙéÚ¦lÊõ±WÕB„:C)d“7˜TY‹“€ˆĞ"A³³	›+[UJ¬
+j£@z«‚Zæ®		Š“
+‹ÂŒ ÀUÀ[°J.)˜™b&¨)åíÛwÿõÇ¯õğîÍoq5£Ø‹£wb˜$K½EQ€‚°LF5åõìØGû»¬ÉïÿàG?»\–‡ggé—Pô·,mAµÈ(AQ˜4(å¶G66wÖÍi-xÜœÇ5¸në|şØ’¥?‹7(ÁÖ‚ÖnYZ;;'¡úŞ(K´N¦™5÷‹eV¼^@8³´ì
+4Å‘N]°,à~°tŒ~üj@ÚµDÀéıŞ—wBˆ¼gg?±ô|7zâĞË²3ôÎÔg†æ)èÁÒ,-;Şà`¿g”OY:öî¦¾äD£ò–}æÈ§,qbé¬"§ùÅ‰©?ÄÒg­xbé8<HÜİÛ#ÿ#S€D?ÄÒÒEŞ@’Ş˜ôLó"ï…Ä!ï³´¾´Iÿ«¿û%_\¡X¡Ö‰Z&Š¦Ú7ëée'#+R+ÎôïÜÏ2*OùÍ»Ww$Šî›šnsy€AÈXÊ¤ÿ×£¤_]*å³-)¾kÓ ¨8t2±†ã{ï A=?ó~Â©ˆ/Sİ°bLEòi‚©çIÏœ®b>p	G<ûÉÁr W.ó„©0•ÂTŒjª8”è>zğÀ=h‘—ŞZ—JpÀ¯.…ûeI+J5A50SIşÓèJHğpÖ&¬›Ğ6gë*½@–©››Ëd\æÀÄ©ûC‘*SŠIgæ ¹²5xwuéW™Ï.P‡©šª¨P,¨šì\,R	•ü~ÔB„°µ^şc¹=?oÔÒYzûü—ßùÖ7N²ûÔÉâ<nˆS÷(|ıŞ€é¦«Åy ûÕcé×ßüøá?~ñ˜6JH¡'Ãìşï°^Ã™fj·‘~4‡µy²ô÷óÍßu”è’ÔO,'2ƒ~H%,½t¾*©S“t=øNOÀé=è~ylç<Xº¿_jïs¡CÅd€ïŒ=€GÒx?ÙX1	ØuÅTd§ù[]qâ¿xâJ#p"¾tÅ\íV¤¼<*ëÌkÒûPFìš~Ü.£¤?eÀùqZù!Xdß¼ınD@·ãxÀ4!áTå´·©¶G,rZë~„ùÛ}ÒÚ†jŸRˆfÿİ5FŒ±Ğ²G>˜e£N
+Ã°µ‹ôÏù}úå|éı»¡[öïúçúâ,ı·ÿò%ªÊTfj­”"˜ÒMœäö’–p"Ò ?eé?‘nî‘>GÕ©¦˜ÙûåmŒáÉy­9ÍškÏŠRQEJú¼¹
+S	jé5ôÉÆ mƒ¦ĞDØ¶`ì/eôŠ©Î¨Â<)—Ù¸LÊT Xç<$ÑÌa\ğh4ƒmƒmlVôÎ6Òí2O˜Á2Ë\X&Ià:^‡ğ¶MØ,ØV†ŸÎÕ¬Ã™¾º›0…¹*Ë¤ÌŠÇ”cÓC$6wÖM¸nÂUzûŠ¼İáM¨eD¼”.Á\ƒÉ„R`2e.tñ2
+;ùZÀ®]ÇEŸ¸x£n‚©EŸIm&Ëhgë ¦}Â’³6÷ÀZV£»Ğ6¡i?ÆUI–ş½òÓ»¼ÂÔ0“î£S¥ˆb¢]×åç»îê£‘İ‡ôé,ş•eéWßøøá'?Ìu&r£v–~r·¡_¶î¾3óÎÔVï,ı§ßù„?{oÉ­2º±O½ûØ78M
+¯Û­s’İÄí	âÖ•ÆöÇpà4$áíš_ë­-<n¼ÜøèCzïrù4K&8
+äËÇ.®“woÀoütœ!™·úX¸mó‹øğØŸ Ó½ÇaÒİ9Èô7ï2£|—X,ŞÛ*Âë»’ÀŸ½İÈ‘zÖ’	ˆd”:î‡„ï›CjuaØ<˜{öîÖ¦üå‘>kÓô ÖÍÌ.wà8€}È«Œ¸yöï­ùXŠ5%¬*“[§¥"'å9€ã v?"ÀESí%ıo-ı„ARcôİŞÕ‘*ûødØÜÓDerj›ÿş‹Ïq‚Õak°Œ¢‡ïúME %U0˜jQ>º¾ıx×Ea5<@=ï†‰¢c8ûİIZ¦ç«ÆQç’>QOé6O%×M²YëË!YjùºßiNª¬ÜsˆîT“´c wK…ŞÕjI90ã¦ÓL£ò¼­O[“Ng»åP	ªe×ÒÇ¶Ú5Bended advertising commands have been used. Apple's scan extension stays off because it has no type zero backend.
 - A random address \(0x2005\) is queued before a scan can be enabled, and starting an advertising set always sends its address \(0x2035\). When no resolvable address can be generated, the refresh uses a non-resolvable address and completes, so the daemon does not restart on the busy flag.
 - Pairing keys need the keychain, which needs AppleKeyStoreState software key wrapping. The board returns /chosen/unique-chip-id through native\_aks\_device\_id.
 
@@ -1007,103 +979,66 @@ Xiaomi Pad 6S Pro 12.4 uses shared SM8550 support and board-owned storage, input
 - Disabled GPU/display groups skip collection, formatting and register reads. Wi-Fi fixtures cover native control, association events, RX batching, DMA capacity, cache serialization and VFS firmware reads.
 - check-bluetooth-runtime.py validates the actual packed runtime, signatures, firmware, launchd jobs, preserved trust modules and Data seed. The bluetooth-runtime boot row records library and executable mount stages.
 - Full image extraction verifies the Bluetooth startup, protocol, DMA, transport, firmware and diagnostic exports. The panic screen remains enabled with no automatic reset.
-- Cache-loader capture uses the log writer's relative boot time and requires sheng-cache-log=1. On a 24A446 launchd cache failure this flag also records the parser input length, head, trailer and complete FNV-1a hash through bounded copyin reads. Bluetooth allocation failures emit one cached selection row without rescanning MMIO.
-- The \[usb\] rows report QcomDwc3 state from native\_usb\_stats. The boot log allocates its large buffers at run time, including the 128 KiB message ring, because the kernel's \_\_DATA has no room with the USB stacks prelinked.
-- UFS log version 5 writes per 2 s round only the used blocks of the text slot, the message-area blocks that new kernel messages reached, and the header. The message area is a ring of the message stream \(msg\_mode 1, msg\_head bytes appended\); the panic flush and sheng-diag=1 write the linear form \(msg\_mode 0\). read-sheng-log.py decodes versions 1 to 5, and check-boot-log-host.py covers wrap, quiet rounds, a replaced kernel ring and a failed write.
-- The \[data\] DIO row reports Data disk requests \(count, MiB, time, lock wait, longest\), synchronize calls, the store window's UFS commands, the command slots \(in use, peak, waits\) and the root window reads with their transport and integrity check time.
-- package/linux-log/ufsbench.c is a static aarch64 Linux program without libc: O\_DIRECT reads of a fixed-seed sequence of offsets at queue depths of forked processes, one line per test with IOPS, MB/s, mean, p50, p99 and longest latency.
-
-### å®Œæˆæ¡ä»¶
-
-- Each claimed milestone has a reproducible command, a matching source/image revision and an accessible result.
-
-### å½“å‰èŒƒå›´
-
-- Source references in this record describe implemented behavior. Host and device status require their respective evidence entries.
-
-### ä¸‹ä¸€æ­¥
-
-- Add captured host or device evidence when repeating a checkpoint on a known image.
-
-### è¯æ®
-
-- `source`: [Implementation and configuration described in this section](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/scripts/read-sheng-log.py)
-- `host`: [151 rounds over 2254981 stream bytes write 635 message blocks; a quiet round writes none, a failed write is retried by the next round, a replaced kernel ring restarts the stream once, and read-sheng-log.py returns the newest 131072 bytes and every slot. The kernel arm64e command compiles BootLog.c.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/scripts/check-boot-log-host.py)
-  Command: <code>python3 scripts/check-boot-log-host.py</code>. Revision: `2a7187d270fdb20244353e7b949e60fdb5cc960a`.
-- `source`: [CLI1 header flag 1 identifies exact user-mode samples with the interrupting CPU ID in the wait field. The target CPU records its own timestamp, PC, LR and FP. CPF1 records the policy vote and EPSS domain state per governor window.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/package/BootUiTraceProbe.c)
-- `host`: [The shared sampler retains the three expected return addresses for a blocked thread. The regression covers the TH\_WAIT \| TH\_RUN transition observed in boot 6ba5a54e, terminating threads, missing or out-of-stack saved state and a wrapping frame address.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/scripts/check-boot-ui-trace.py)
-  Command: <code>python3 scripts/check-boot-ui-trace.py</code>. Revision: `571fcc972a4ea3e8c402183ba98a0a8f67a4750a`.
-- `source`: [With cs-profile=1, exact cross-calls target the SpringBoard main thread. The trace includes Mach wait durations and destinations, per-core PMU availability, EL0 instructions and cycles, and sampler time.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/scripts/sheng-springboard-profile.py)
-
-## arm64e-os {#arm64e-os}
-
-`planned`
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- iPadOS 26.5.2 build 23F84 IPSW for iPad17,1 to iPad17,4; target identity iPad17,3 J820AP.
-- Public XNU source xnu-12377.121.6; arm64e profile requirements in https://unixnu.com/porting/arm64e.
-
-### é…ç½®
-
-- board.os\_profile = ipados-26.5.2-23F84 with \[os\] arch = "arm64e"; kernel defconfig sheng\_ipados26\_defconfig selects the full sheng component set; the xnu-12377 patch series is split into arch, SoC, OS and device layers.
-- Payload kernel arguments: -v serial=3 debug=0x14e kt\_fixed\_zones=120 -no\_slto\_panic; no install menu.
-- The arm64e build uses the BCM2837 machine config restored for xnu-12377, the non-SPTM pmap and no Apple CPU counters.
-
-### æ“ä½œæ­¥éª¤
-
-- Check FEAT\_PAuth, EL1 key register writes and PAC instruction behavior on all eight CPUs.
-- Build the arm64e kernel from xnu-12377.121.6 with the ported 4 KiB patches, then prelink the 23F84 kexts.
-- Follow the bring-up order: arm\_init, bsd\_init, root mount, launchd, SpringBoard.
-
-### å¼€å‘ç»éªŒ
-
-- The series ends with sheng-appsync-runtime.patch and sheng-appsync-user-trust.patch. appsync=0 disables their mounts and registration; trust\_cache\_rt\_storage stays writable in either case.
-- After load\_machfile, exec clears the platform status of an appsync user .app main executable, so the app runs without platform restrictions, the hardened IPC policy or the platform-only mapping rule.
-- The shared region slider and the dyld pager use the upstream per-process jop\_key checks, so arm64 processes \(key 0\) get unsigned pointers; the arm64e profile runs arm64 processes at EL0 with the PAC keys off.
-- The matched 24A446 failure frame publishes a bounded 4 MiB copyin snapshot through a weak board callback before process teardown.
-- The 24A446 cache failure diagnostic uses the selected launchd frame layout and bounded copyin reads to record parser input under sheng-cache-log=1.
-- The 23F84 kernelcache is xnu-12377.122.8; xnu-12377.121.6 is the closest public source.
-- SM8550 CPUs implement FEAT\_PAuth; signatures are created on the device, so the PAC algorithm need not match Apple's.
-- Public XNU programs PAC keys only for VMAPPLE through HVC; the arm64e profile provides native key programming.
-- The 23F84 dyld cache is arm64e and contains SME code; SM8550 has no SME.
-- The arm64e xnu-12377.121.6 kernel compiles and links as MH\_EXECUTE with chained fixups.
-- The 23F84 kernelcache is an MH\_FILESET with stripped symbol tables; kext code branches directly into the kernel, so the prelink step for iPadOS 17 does not apply.
-- The bringup patch includes sys/proc.h at its exception record: the RELEASE-config fileset reference build compiles the same tree without the DEVELOPMENT block that carried proc\_pid's declaration.
-- The shared xnu-12377 device series carries latency, fault-detail and signal-exit hooks backed by BootLatencyTrace.c. The capture is enabled by diagnostic export; qualification of another OS profile requires its own build and device evidence.
-- The iPadOS 27 kernel keeps the board user-fault and exit hooks and adds the shared-region unnest hook; the IPC send/receive, user-client call and contiguous-allocation hooks are no longer patched in.
-- The selected device series supplies the launchd cache/executable overlays and the bounded 540-byte IEEE80211 association event transport for 24A446.
-- The 24A446 Bluetooth runtime patch compiles with the target kern\_exec command. The signed native daemon retains its identifier and all original entitlements; the platform service carries typed properties for native transport selection.
-- The device series relaxes the disabled-signal assertion in processor\_cpu\_reinit once sheng\_sigp\_recover has run.
-
-### å®Œæˆæ¡ä»¶
-
-- The arm64e kernel reaches launchd on sheng from the 23F84 root volume, then SpringBoard.
-
-### å½“å‰èŒƒå›´
-
-- Facts: only the boot core has a recorded PAC check; the other seven cores are unmeasured.
-- Facts: no fileset prelink output exists yet, so the kernel has not booted.
-- Facts: the storage, AES, HID, platform power, Adreno and GOP binding archives use original kext addresses recorded from the iPadOS 17 kernelcache; the iPadOS 26 kernelcache has no symbols for them.
-- Guess: the SME functions are selected at run time from hw.optional and commpage features; this is unconfirmed.
-
-### ä¸‹ä¸€æ­¥
-
-- Produce a fileset kernel collection from the native kernel and the selected 23F84 kexts.
-- Read ID\_AA64ISAR1\_EL1 and ID\_AA64ISAR2\_EL1 on all eight CPUs and run a PACIA and AUTIA round trip on each.
-
-### è¯æ®
-
-- `host`: [IPSW SHA-256 f7f55fa36097a0c8f8784eefcd9eabfce3a1c55ecd470f6885f4862a9446f9c3; kernel Darwin 25.5.0, xnu-12377.122.8\~1/RELEASE\_ARM64\_T8142; 317 kexts.](https://updates.cdn-apple.com/2026SpringFCS/fullrestores/140-25976/000BB0A6-045B-47FF-AE4E-D8BF722E24FD/iPad17%2C1%2CiPad17%2C2%2CiPad17%2C3%2CiPad17%2C4_26.5.2_23F84_Restore.ipsw)
-  Command: <code>shasum -a 256 &lt;ipsw&gt;; ipsw extract --kernel &lt;ipsw&gt;; ipsw kernel version &lt;kernelcache&gt;</code>. Revision: `759eb61b6b8d475de5b3d1b39e1de1f5294e8d9a`.
-- `host`: [dyld cache iOS 26.5, 4261 images, 83 subcaches; 1208 SMSTART SM and 1287 SMSTART ZA in 11 subcaches. Sampled functions with names include \_sme\_sgemm, \_sme\_strsm and \*\_SME2.](https://updates.cdn-apple.com/2026SpringFCS/fullrestores/140-25976/000BB0A6-045B-47FF-AE4E-D8BF722E24FD/iPad17%2C1%2CiPad17%2C2%2CiPad17%2C3%2CiPad17%2C4_26.5.2_23F84_Restore.ipsw)
-  Command: <code>ipsw extract --dyld -a arm64e &lt;ipsw&gt;; scan 4-byte aligned words for SMSTART SM (0xd503437f) and SMSTART ZA (0xd503457f)</code>. Revision: `759eb61b6b8d475de5b3d1b39e1de1f5294e8d9a`.
-- `host`: [27 patches on xnu-12377.121.6; mach.development.bcm2837 links, 19789128 bytes, arm64e MH\_EXECUTE with LC\_DYLD\_CHAINED\_FIXUPS \(pointer format 7\). The prelink step stops: the input is MH\_FILESET.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/configs/sheng_ipados26_defconfig)
-  Command: <code>./unixnu defconfig sheng_ipados26_defconfig -D ../UniXNU-sheng; ./unixnu kernel -D ../UniXNU-sheng</code>. Revision: `4ed86f68213ed7dc83726987c2d3a78b7c16114a`.
-- `host`: [298 entries, base 0xfffffe0007004000, 585131 fixups in pointer format 8, 0 symbols in every entry. For the 31 prelink roots \(30 with code, 7 kernel resources\): 1864 kernel targets, 47807 pointer sites, 42027 branch sites.](https://updates.cdn-apple.com/2026SpringFCS/fullrestores/140-25976/000BB0A6-045B-47FF-AE4E-D8BF722E24FD/iPad17%2C1%2CiPad17%2C2%2CiPad17%2C3%2CiPad17%2C4_26.5.2_23F84_Restore.ipsw)
-  Command: <code>parse LC_FILESET_ENTRY, LC_DYLD_CHAINED_FIXUPS and kext __TEXT_EXEC branches of the decompressed kernelcache</code>. Revision: `4ed86f68213ed7dc83726987c2d3a78b7c16114a`.
-- `source`: [The XNU patch records Mach receive waits for the selected thread and handles trapped PMU reads during profiling.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/patches/xnu-12377/sheng-main-thread-profile.patch)
-- `device`: [iPadOS 27.0.1 \(24A446\): the app installs over USB, launches and stays usable, with no EXC\_GUARD or SIGBUS.](https://github.com/bai805/UniXNU-sheng/blob/a68ee4ee67cc71792fbf519de7e3e28072c717b5/patches/xnu-12377/sheng-appsync-user-trust.patch)
-  Command: <code>ideviceinstaller -i &lt;unsigned, decrypted arm64 IPA&gt;; launch the app; idevicesyslog</code>. Revision: `f188b857dd6443e6f81ccebd69d99a3d133585a1`.
-
-</div>
+- Cache-loader capture uses the log writer's relative boot time and requires sheng-cache-log=1. On a 24A446 launchd cache failure this flag also records the parser input length, head, trailer and complete FNV-1a hash through bounded copyin reads. Bluetooth allocation failures²DsÜÄìİrÀGufnw•ô†|æï–±³Ë_ğîxÙ‚WI/3·ë pul‘'¦ïB„T²£&àÔùYHÅ(;’i\éD4©“Ú½.„ à¥—/<V´4ùs ®
+fiköe5’ø0êï‰.xKÑPOıJ$¨I<â3··/±
+àŒ ¢ñÍí±îŞÖ¸hé)Ô’ÏDå³RÓKÿ>9ú}³WJÅüëİ¹Ù¼ã­ÖwCÔŸ;ôL×t×¦èËDôVU3Í¥³ß¹pe!:>»Î¬ıÄMñ@vGwb¹¿·yÕcéß%¢“µì¼À> ÌÜID.€K N8GDÎÃçõ* ˆVŒQöşr€™Ì=ÀÌ{_{ö…á«+í+ÙrÒ• ]£åHÈšßµ52ÉÌ¿ ¢Ó 0ó'ü«ëGVÖœ¾pĞ¬kmö#à]ßÎİËkÎ†óW2]7góMÌüS"zã€™÷}uôHÉ–{:7 (]¬æÖÛõ˜âñˆU7·hï9úê(˜yˆN¥TË›g^°Ù×¾1`¸’±–¯À•]Ğ5‡×Ú7Û‘}§†Ó_VJ%õŒßÊ·7Æ¼u–©A*†ÇÒªJ*†ejhŒyë®Nä:ˆh› U‘HnŒX°K^K«i"¥ñˆ…ÉùB@‡ áµ´X8hÀ.I~¶¥&àÄĞmŠ.¼–ĞÀĞÁ‚SQ`æÚ/”Š0R X°xéÚÜ½µµºäâ’ÓÃS5†. A×h‘¹mF ˜ˆG=ókù2¢aBpM…:,“Ğ“ŠŒÑ° pe`GbÒ.–V¼¦@}Ø‚F\U±‰pÀ„€Jî¹®i ×t"Z`æ_N/7Î§³û34°š+Ã.®?4}^á ÓĞ^Ê?ñdëßCAë×DäÒÃ£|ì#_›_íúÍH8hÁç5Ö£¼Xy¸øÌ@ë©ı»7ıˆşV-ö^¼¶ø¥¡á[©ôR¾µä¸D¤¼c~skıØ¡§»næ+Bˆ‘Zy°•™·Q€0	`Àèı|xPÿüÿ…³İl®F    IEND®B`‚   ‰PNG
+
+   IHDR   Z      âªè   	pHYs    Òİ~ü   «IDATXÃíÔ=Eáó^Ô*
+BGˆJa¡êY†u(T~b¢ÁL„fT"’«°†§zg	_n®Ô÷§ÈÂêuÛÖªïO•§+ëÍ!EZÌ'¿!W·FËb•‹jY¬Tİ¹$Ü-E‚r7$áÌ<E‚2s8¹èğE#á¯÷‡<è¸¼Ş\)+ıûh¥r¸uBÿÚve­Kõ`_S$ éhÈ ßÁ ¶Ç:gØlÜ³/5'SŞ+¤ĞO    IEND®B`‚       ‰PNG
+
+   IHDR   V      cÒp   	pHYs    Òİ~ü  5IDATHÇ•–MÔ0Fß÷•“tÏ €¸ÿ5Øp@,XÀÌ	#uO±ˆÓ“N'éL¤ÈvıÅy.—­Ïw’Å'¯Šó¥¾+¶¹Ñîì¨¶Ã¸—ås¿ê¤±~¤Söâ“NHBrßb¬@2¦¶
+D`•ş%ªMĞêåÓİûÅ‰ç"Ì¼úã§^æŒU[åàÉ|Æ±fà ÀuìDµ/W;×WUçìõ%ìBØX…p!h·„ZB¥ö;ï(ŞQÔQÜ´„ŞQ~ü¾g[şå<ÀEúË.&'òEß¼ÈVH°rB€Y}íºM¯võµE8ÅVKqKyj	wµ”ìÙÓrÃ“÷dH˜–òóÏı|FLÁf.,@®.Ä³ßÜbLç¹ïÅÊÓ|Şº"Ï³²‚•EÍNƒ9²ƒ¨ã¨~¶).„ÂÅ:Jt' {nxâ‘ÔÌ#™GĞ‘`Gùòõã¶š¶ 6gÀ¬—‹KØ9)	[JdÍÎ
+£m¯¨¥ Àµ²ÓQ37@Ñg®kYk›…â†lİòMìh¼§xO·´¾¡ókZßÒÆ-ö¼ykÊú‘1¥cÖ&·lZ8ÔfbI¹èŸs¡Î¸É.Ægúœ‘_ÆÒèÀÈ‡Š´ò»/81ÑŠZWâç¶Xã¹kÓBÍÈ´à…OñëïwÊxvšÔØÔË±âÚ•LËw´a•ë‡†p™şÂyq…š$Ñ6nÃíàú×¥‚‡Çoüh Ì½:CáS    IEND®B`‚     ‰PNG
+
+   IHDR         1ñ5;   	pHYs    Òİ~ü   #IDAT×cf``ˆa``P```b```g``øËÄ€¬  ÷Œ¤û²V£    IEND®B`‚       ‰PNG
+
+   IHDR   V   ğ   š“   	pHYs  Ã  ÃÇo¨d  uIDATxÚí[sÇ‘F¿Ìnüÿ¿ãØØ}ñƒ¡}ğjw½ÖÅ"	”L›”(É©Ì}¨[Võm.=˜î™ÃH
+‰šªS_Î¦¯ŸıA@á×œx}îg)¿í·?ıªŠí1ï£ı×ãığÀÚÇöíã¶{†Â>»ÿn›
+ÎQØ<án9¼•àL#V,Z&­ãçï§TQúßû×4Çª"zi÷†9öï?Q…ª@U¡ÛÜ{n½	@Bqca·¢ÎTX…¨ *­°§öùıwp"P8_àTØm*8‘c5Ôb"ŞÇ.jÄ’ÌÒ@Aº¸ºJıÛ«?ª¥€ø\_3Ÿ;¸è7Ì±Ïÿù¨x
+u	·DıB¢ØÛcr*øõÃO‰D=hç¹ ªøo=
+ûîãÏpQËÁ‰ƒªƒˆó¦—Fë6b÷åØ¿‡sÎXÙù"§çŠ¦„m*8”c‘ßâÅó¸XéÒö¨8¶<¥­&sXALeÔò#×V[/¶n­’cxı•Úù³æØ„[©è(ğ+ÿ…ÇûğË_ÇÆE«Ä,Ï²Îg¶æõ²ø[®Ğ™
+ĞÊ%Üq	³¤.ºæÜV4êíQö·O¯!ÎÁÉ"»PX	¿O5l*
+‘­°ÂŞÿøœ88·ƒÓœ3\+N4Z âÒ‘lSÁ Çöf¯û°«nÙíÇ …õšò¢MyßøöÀ+p€:€@I1+>)”$=O;32£ùÌƒu•ûã/_+*~iVš?ë×Q~=êçqšĞæØ×¿}[ •«¿$ôriÁŠ‰—ô Wí&Üî¼Û¾ÿüÆIvEª%²ƒK,k~%¦-¹vsªÂ~øüÖã”ÛÁi@,çzÅb†×ÛŠJÂ1»[ÛÜË±/ŸAÜ.2«Ûa';ˆìüfÁùÂîÜÎäµ.=ómŸ›pÃ…M¡!QµüëZQ€]ƒº	·Ê±D¹¨± ©ÈñuJÅ/v*^Ú–c5œq©ƒÂ¥Uİºğ,ÿTbd¨0ZÏå&¬’cÿñø7ÕPNfµÌeı×ˆÉn¥Ã²öï°±¢?åÑÛàØ·Ÿ~•œ^©‡‰6:,ó[›vmnBš
+~ÿòk:Ã¬.m2<¿Fv››Pöãî×b°Üê3Z—1¬úè¤/^ÜÜ„TØ‡—ÏsæZ/e´.s­|)6;·KˆÍM¨òØ„\ğ)Fˆ’á\µ¤•±+®G››ĞÇ±V	ì?’ñ(R.¡æ^JUŞÜ„*¨îüv™gıy–Ør „â…ìÖ»	©æwVÉ±o>ş]û3ÕÚ1Ê;¨Xv„q»Î-fpoÎ±ï>=˜âÄèOÃbã:lëãÂ#ñI7AÒ×¥ç•—pM‹ZûÙı–¿ù˜©š¬5óª3L+jÅb»	†‰Í¦AL8~MkZûÉıvY.0é3æµñx\Âs'!ÇrbÄ˜F·qTßÊUíÚ‡W/ "!WU|ãès;ù’Y×d´v£p°›¦–käÛ–‰à˜@BĞ€U)'ÑÌzÌ
+"p!^L¹á€›@Óş5º	0˜D&61MÏ©fXTÜj6Èy¢c:O¤…sì.€³IVâ[kæ¹QMNëİ„˜Ü7$8
+ğ~Bí&ìÉ·«äØ_>=`Yğd}WusÜ’gEûY÷07a¥ûşË«Ô›ÀKÅRÂ(/8Ö5(-Äùİ„ufíg÷X˜+õ7Xgª9•*§•.ÓŞ°›Ğ~–÷Å[³À h*DD1³Ú
+§’›PG·ç&´/_½€ÆƒÀ8BU“ÿ*º3Òq„}“İ:‡î*7!rïnÂJ§I
+(…Y–@
+/xŠ‚Ô£TúŞ˜<ÃZ¬ÒÊM`õÇlnÂú
+Ë‰<ÃrâXÜÊ>¡¬Ku0n_¤ß·í&´ªåYTôdÅœÒ:¸t8˜±İ
+ìë.e¸sº	ëäØßŸi:Š©O,Û*zx´ÇMH@Ñâ 7AW”İ}üò2Œêîáí¢¿‹’¢İ¬uØMp)¼7¡ı,©°y´W!š‘˜òZ-Bpë»	.æq–Ÿİ¶Ÿİ#ˆû
+‹îÛYJ³Qã´›Ğw–Ÿİ¶¯^€¹é±¢ Tò!bzûjµÛíá&Øüúİ„–zYÇ(C¡ háHQ?H€5á& …s¸	Ëg[¦ˆ´«g[˜ÂqúX¥›`«—x÷FÜ„VÄØBí·“.AÒ"Io˜ğş­ê—•Úµu)»=ÖM`4˜°ensı×‡oÔ¦ÿ ›õ@X?ßöqh‡s;=êˆ²ÇM˜¥oÂ8ö—O/ÀÔoï¸¥}6ˆ®sÛ;B
+DRƒQ§¹	ëé›Ğ~rïÂÚ„şy:óªöA‹0Üº	¶×Ú˜ğ$7a=}Ba5h˜á[p`êÂÂl
+˜S ë&¸ªï„#õ£Ü„öMh|ù·`jÀÌ 4fjè±qn‹»0„Ûƒ39›°Ğ¾	-G_€2¡'Ê¹m¢QŸ¹j *‹Ÿš(11,»	åêx=}Æ!HY,Y evKEv‹ì&Øÿ(ÿ™>7Á~Í5õMhU$œ _ñ©³‚À%Ûö¶*W|ìRV›™·vJÆnBİ7ì$¼˜*ŞW`"ÿgå²|[pì«ßş[ã\jORâÕ9àşì¶æÛ™Ü¥oÂ8öŸ¾óWœ
+8<GXÀØs-‡BóHv»¹	f*øğåjÁÜ !qŠìé€Õ“BœSy$»İÜSØ_Ş¢á»PØÆ£‡¢RV_äX\Èn77¡æØWÏĞĞEmÑpF(p,r*lv»¹	<Ö$v”C>âZË:¦Œº¹	%Ç¢taK¦ìÕşâÁìvsz9–ıˆ5çŸ9œËnÏå&¤÷™#È™º2ˆ,
+1yÖ•'±Ç>û•–ö6—67òn,¾ŞåÛ¼âÛ£İ„Yú&<•›`8öÕ»¿†Ê¿…ãbEl+àW~›7^¯?ˆQ¾ÅMXOß„öñÓkZ‘ vqL¼(`(öóg`ÜA¾v²›°¾	íãç×h"bq·	½ba[nıH•ğµ!Ã»2ãÛ1ì&¬§oB{ÿğš¦õ›ƒ¦EÃwEaÎŸóx.,‡ÂNòm\NwÖÓ7¡MS™¹R.SŠòL¤HDuh‚o•Óİ„5õMˆb ÈâŒaYXZauÇ¹ºˆnˆowÖÚ7¡õçÿŞv°§J:14û“D b†# Q…h´Á§ùVtDÅ°tÌgËNtä0ÌéGÜéErQ0P¹	z^ıöÔ<‚L.Ûw…¢Éj9M	–{ã85£‡º·gè›Pôˆs÷M0{ÿö¿Òª9–óáb8½¥È´†o#×&BHoyÎoçc:ï€şôMhßışS.häØ¸ê³åØ¶`ZOl¸6º1¡x“»P\-va2ê&¬¹oBûîãÏà†3RÕñ!·h9 VàYnÚK(:Z?š9 ÂHænaa,š17aÍ}Úß§QÚpnBñøMãGf›
+¸¶¹K|ëwj-˜îRaÑ¤iÁÜ?b5¸·cnÂšû&äûÒ‚ÒÅIZ´8¶F¦¯Œ3dB\ÎLWeîá"‹”ÜÆuõMHJ¨Tø­d{$.ËS'ãÌºƒnwxöÚú&´1ï
+ˆ<ÉrœØÉ|„ƒ(ƒÂ<åG/â@LáÄ¿İs¨âÛLRQÀpß—°
+Fıô#QÍˆÓ2 's’á|I5>'³!¯enüe'ãû/ÿC	=§ÿ¸ÙÆr±£.÷îå&Lg·sº	óİÓá@ıáõú·.sàV_ÌÂ1`.¶“ÕÚ(qÂMØ7»í2î¥İ„ÃFqûË‡—©¨¹°‘k9­üuf›iÀ<ßÃMØ/»Õp´sª›p¹{:´¿~|éwW™¡ˆM½›¦ÉˆÕ´	Ï2†íç&ì—İš¹÷$7ár÷thŸßbFÃìw[M“6–oÓæ!°m“Ïä&¤·ŸÌà&\î-H{2¶zuÕNö™²Ô”îë&Lg·ŞO˜ÁM¸à=¸s&O¨81s`‘Õî7a:»ÍaÎ‰nÂïéĞ¦æú*!ùTR‚ƒ‚ï:(D ŸÙMxÙiå&hx=fiK
+-F¦,÷7á@ıŸÿ¦İŸlùÓïcÜ’gëRí&t3İƒøöÔ¾	Oæ&ıîç?ûoØ3™í%ù–0¬bU9¦ß·Õ×œî&¬­oBûæıC(ÿ&™ca9i›Ì‘t§Ü6²àÜM*ğ<nÂÚú&´oß?„â„ÊdNòF™N5eÔh±Œ›p„Ş¸	-XšƒÜ„5öMhŸßçWáÆâğÜÓ4şx&òlÜ$´¶¨‘k›Æ¸	wùóÉM¸Ë#xO7a}Ú|orÙNi>ÇĞšS¤t˜n°¥×M@×M(ôÍ.ß®±oB÷êùŞŠÀÀ—÷\Ï•¾±N*V¹	çÛ5öMhı•…êßjÄ!/U(ç>¯¯½
+Gƒ à|½–r˜ØÉ¸	"W¹	~q<ÙMPéºµ¡ÏW¾#™$ÔÊï6ÿwÍã&”;²‚c¿~öí¸ü6.¹×ösî„›>ÏÕçP°®3Ù¾	kqÂÖí7¯şT­,23‡ó+*dHT°í€›âÄHÜqo³·Ğß7a}nBûæñÇ¼§..0¦€#ÌoÌ”3ÛÉÆÜ'š×˜"ïfO¡è› 6gbërÚ7ÅœÂd.B…ğ1cXO>â&$ç–"®µIm¸	\{×í›€&ü`Ù„AëpÚg÷ß+8Ûù’	7ÅÑMQÔNvÛï&ÄÂ¶äeï*Üy$7wİ¾	ğÓÈĞˆ]²›À€¹Q¤Í&;ÁŠÑÎyıˆ›ƒÚÀ¥V8°dÕ7ÜåÅ;ŸÇ:ş™êº4ªsßÊMÀünÂpÿPBuÍzVgß#nBB˜4«~w˜ †¯ÀMhcËï!¼å(ü(Ü¿ ÜÇ@ÓµWş';é&¨wp…|öÙ§¸L!â€f¸o’[º	ß†³1;¿f'áün‚ÿáú;p¬vv&„¯¶©ÆŒéÍn»J}wDâ&„^`ké›:)µß¼úSÿLPWP9tÃî§rÖĞ7ÁsìğµÇÅB@`Ãl¨ÀÜ›Ç»	9Ë]{ß„öÍãÃàˆ-ÎçD9»õßdÃ4ê&0ÅhqÊM¯ oBûìşÛáÂÚUÉ§ı³…%c¿»	I^tÚê³õöMàÌlİ_Z³œåÛ¾çn…•wØMÀˆ›€ú&ä¯·9/q¹à‰µ8z‡E)Û7*7#nB‘Çğ(#iêRC8ÛÿÉA7FÜ^eß„¶]TŒ·<Šâ’àuEHãYÅª!ÁøjptÊMp`%Hè«Õu(¥ûÑMˆsì°›€Ô÷ ¸ÙM@øóÄc;º#CyDcçcPùºÉlªÙ{»	kè›_äØÁºšëjm†{œ›À%Ç^Qß„aÈbaÙÄƒÜÎ+¯›°î¾	ƒ;<bÍa‡+cL¾¿›ÀE^›İ„ëè›0È±cSAZé¹ÜŞæ&ppî*7á:ú&´Ç\!¢rUD±¯›€ÚMÀUõM˜ï~NSnBozFeÊ{E}9vì‚"»Ë ìå&°uâ1±7AŒ›0Ô7Á_GFàà&88"4
+ˆºä&Lñí±n‚îÑ7@|.{8ÇŒÖnvÛ3/WíŞnÂ€P<‡Ù=nÂl÷tqbF{0Çe·7Â‰»…;ŞMh¶Q¯{»Œ{:Î±c#¶v,×RF±ãÜŸÓæ81 Õ.î2îép0ÇXT£aôÙì–öpÚâR¨ÌºwóŞ…ÂG7¡MÇçK¸§ÃÁ;uŒC•—À¶¨{¹	m
+ÈK7á.lîß¥Â·i‡Ö.æíœ½§
+¾-x¶vp‡Ü„ğCêë›P.Õ%TÁ3[Ğ=Ú³_¸_Æš]7ÁÂwıG¨ÇM¨6VÖ;üñO|P‘[d	²óÄ=¨ïép0Ç±-zø¶<©×Ä·>Ç)n¸'­W!^aæTÂ7Wj.Ù6ğ'+yÏTÜÓö¾§L&k\,Óç6~^ÉOµ› E­3qìXÉÉ&(WöqÖÖ7!ŞïfÎn—ç&œ»oÂ<;qÚ0‡›°¶¾	³pìxv;›°¶¾	³pìtv{º›°¶¾	í¹»­kĞÀueWÖ7áü{¬›pÁ¾	öÌ`E¾UO(ª~ó@´Õ®›0ÇNg·G¸	¦o‚†ø/6^şû‚±÷vU 8WÜø·ìñnB¾î>nBî&OÀ±«Ú¾nÂ¼}ì×«o‚¿pù¬û4nÂ2û&œ—cÏî&,·oÂY9öünÂrû&œ•cÏï&,·oB{©»bÎâ&,¸ocI+ê›pVËM ªÎìæ‡ìwç@¢IN€BÉUn‚œÉMpÊ/Â±Cÿõ»	óõMà¢Fû&ÄqzÜ=.Â±£|»¾	8ñ—áØ1¾]HßœxO‡‹pì$ß.¢oÂi÷t¸ÇòíBú&ÄÂ{O‡ö’ww?ÜMÀnÂ|}N¹§C‹¥?.Ğ7Õ=Æİ‚† ŞO>Æ¼ÇÂ·™¸krFw÷ºÊân¼We‹ï¦ÎÙÁMP"ˆ8°o—à{Æj·cX4pO‡Ì·Î‹âØ‘/=¥oÂ<nÂa}Å±C¤p¾¾	ñõùû&,‹cÏì&”}r~{¾	‹âØs»	±°Môv£oÂ¢8v°°³öMˆn,ÚİYú&,cÏé&Pàİ¢åYú&,-ÛM(‚²PeØÙû&,Šc‡FkRíÑ•/üu=‹›¹¢0zT]rşë3[™ÍMX>ÇNĞÂRİ„ÅsìZİ„åsìD†°T7añ;™İ.ÔMX<Çf·q~] ›°
+İ+»]˜›°ZJÃzáã	İ„Ås¬ÿ>yàÇÆƒ\ì0pù}ú.Ïì&¬—cÍnÍG2—m«oÂj9v,»]Bß„õrìØˆ]@ß„Õrìğˆ]Fß„ÕrìÔ1Î¥û&¬šc÷âÛõM¸>âÛ'ê›°Zf¸Ìn9ÅˆÕñuá(äJØ»" ^‘çxˆ=û&\ÇÃ·³º	9®¼*ÎnËÅíœ}®‹c'N²oÂUqìxvk•'è›pU;İ>]ß„«äØ¡eô)û&ÜÇöN½çë›p];F±™ï¡nÆÜ„nß!³ÛàØ	Z(3Ûİ„ê÷ñ@ó&8všoçwnƒc§¶Àgpn‚cÇùö<nÂMpì4ßÎï&ÜÇî•İ}OtÜ„›æØÉì¶`¨äX›åÚ/¿	
+q¨tâH½b ½qäÛcú&øpÓ;¹S;¡oÂmsìØˆ=±oÂMsì$ßĞ7á¦9v|QÃI}nc÷âÛ#ú&l{`®PRÍpß„›æØÑ©€ËH0çµ#}ïYÖl{ènlÜMÓÀÆ±²-öw6=p7¶¯›°qìAlìë&l{È‚fwenÂÆ±.Åûº	Ç<õö»	ÇBn‚¿nL Ú8v6Z(X÷VüØ§áÛ2Ãİ8v¦¡v6…o»nÂÆ±³ñmé&l;Ëİu6=ÓcãØ9¦‚¢kœ‚¸Áÿ=ÕÀT™<è    IEND®B`‚     ‰PNG
+
+   IHDR      H   c›¢X   	pHYs    Òİ~ü  IDATXÃ­–ÛoG‡ÏmÆ^ç²Æ$«¹¨J¥ŠÒJ…÷şİH}ïS+qie(å’ÄC	˜Û»3sN–rS²kíÃh¥óé\3øóİ»   fõ«ƒ @Öéìíïoln:çjQBãÓÓÇƒ™I;Ëv÷öñÁ½{eQÔùVk{gçëÃÃÇƒyï7·¶N‹¢0€Z_Q'ÇÇ×··ÍL Ñ9W–%4²²,«‚È‚•şà(PìGùø«	é£ßB©}jR!– ZZDËNMõÿc×T fóù‚sD°$“/Ô ¹ŒT§f ÏW¤Êh95}Y£%€1„ĞjµBüs•#Àh8üjw×{_—â½ÿjw÷t4BD	!<ölÿààö;®&+”åx<şëÉ ùl–eÙh8<êË‘…RŒï‹=ÎBzUën."‘cB@e¹ıã­^ï
+ÕË¤:ûõ^Û‘´×ò½ı}öíg£¿cª§Âte-¿õıwïß§¢[½³ÉÅ<¤¨Vë›‡t6¹Ø¹~-&•£0•!6›Ã¤ÊÂöa²SZ\!  nuşo×  F]<"€˜Òââ¿¤ˆªÔÂ2R[È b\¸FU,Ÿ/ëÊÆå€˜—¡Ù àœ, hyYNDí–[È/
+b‘"¤õÕvšŒ’w\†„ ÔYé>?yyØï¶<×¥´<ö»G£WÂ$^`0xtóæ·?ıĞo¹z¬"¤áÙë?>h3Êìõé^ÿÆ›ó—/şY÷Öï¤-Š€b¦'GGï’Ç,'\U¦É4™%PES E0B &B&Ç$Lš©&)Äü`rr4<!óe—1Ëü^ã›ƒëç/Ç2µÎ›“ãOæW7Wó\œ¿üëLì|2_]_¿~møû/ùÕÍíí•æzõîf”gÚqF$.Æ¸šw³ú  ‘n7'çÉL‰Yœ£ú”½C 1Mˆ€Ôğ\9bBavÒD ˜H4%BôÂíFJâ¡Š¦H„Îq3IòÂ„˜*":!ï¸Q¥‰Ô@,ÅÿªÖLÿ “‚¨Æ¢Lg¯gs¼h€é­¹<£¤&–â¬ˆÇã·rÑä"éotú=È4ÂÂÕÄ4U]j6øşÁ' 	ˆğòúñÙ® BR€j²É5ºl…“š )"£“& 'DT Q˜|}®´Ø1ªA»í}ıˆ˜p-syÛ	£t<ïlå¾Cİ®'âË7Ëå+~«ÛšLcî“´¼\YSqq«“z½5¹´˜0!3½ÆgÓN1B\ñ¬8Ÿ¼^L^±‹cd!b$$@6DTC5PUSDÈ(tŠÓbúÏ¿ë‘%7amO    IEND®B`‚ ‰PNG
+
+   IHDR         K0À„   	pHYs    Òİ~ü   UIDAT×m¡À0ÃÜ\6ö^YíçÈÁÆO‚[Ò‚ô*( Ó1ÆÈÌ9§m’’j­gf®µZk  ôŞ "®ˆ(¶±c»üX’EÒÓz»’ß‡H=äTÕ¹    IEND®B`‚     ‰PNG
+
+   IHDR         ´´   	pHYs    Òİ~ü   gIDAT(Ïµ’1€ GÃ“¨(‘gSPmkcåWäĞ®p³ådŠÍn­5I,$¥$ÅK)s´Ö*ir>ÆxçÍù `6XK º“6İ=î§ûÜö£ûÇM–÷Şû:ÍÆ¼÷u›ëƒœx‡ |şz    IEND®B`‚   ‰PNG
+
+   IHDR      ö   æ‰¶¥   	pHYs    Òİ~ü  ÒIDAThŞíZ±jTQ=³¼*rqáIÜ%XH
+;±Hc)¤PHo½õ~€EªØlÀÆÚß±—HbH@‹»{lv“%iîœ{™Ç3Ùn‹afÎœ™;3oÀ«Ã÷Æ;^Àñ³él~ùî`¸;i³…ç_Ğlmnw'-N/YB;£m @s­Úàú şdÁSUA¯d³’É•³:>š#vP-Ó¨øØ·8š#‘­³|¬ ±Å*´t<ŞsÁev 3Ex#Èë¿¹b5™Ù¦VÑH‡FÖĞH0[#—*ãQmDâ¬½È`8k>ªàH¦:À!käc|é ‡·ku¡†ƒJ8ü*âÅ$ŠU!ªÊİ% ¯NYv1G"@Qv@£”ÈáO@A%÷Sgä¾>§Yüşsñıìjôìéc—©àõt6ÿ¼µ¹1ôö9şZœy{ ›Îæ—oö‡“'m¶'Ÿ–¤É¸Å×oy¤½ñv¥‚…/$Ê8/Oå]¡jÀ ×T«G	‡©Ã¡ú8€èc<å*s,”9”5r"÷£t<lÉş£RW+‹Èq^;
+F$ÕG:ÆŞjt“ÏÅ³UrYZªDÒ‡k‘ )” $‘RîÄÊJqLÊ²K‡“Jr*$g¾©w+@¢ªQ¢\	ÉU’¨êåÑAòz Yå±ĞÅ~UÖ˜B5ÊKKyƒt~~5zù¼¤·$OV7Hã§?Ä$q¿Z´îV$Èi%6H©>vVr¿*×DV¹²×*Õp:WõÎÊóĞ7ô¨<–}¹5U@µp-#¼]Ş 9«Ãsb/ú¦Ñ@X¦F«¶Ğ“?[°Æ|pP[ƒ9§û¯“ñÁ$T…¾NGq 3Æ 4;Äc‰B¡ù–È¾±ªqŒ."
+¿?F?¬ÿ°ZÔÃººAÚ‹ºAúÓ„#É?jÙ    IEND®B`‚‰PNG
+
+   IHDR      ö   æ‰¶¥   	pHYs    Òİ~ü  ÑIDAThŞíZ=kUA=ó¸• X(Xi¡Iaaçïx@„ˆ •…EZ­mA	ˆ`íÏ°´”˜È‹‘€Ï(Úí±ÉÇã¾Â3Ë\®ÉíŞƒavÎœ™İ9»¶şdƒp|Ÿ¶¿¾óâñ£ Ş›V~ÜœİºxáüÛîğíİy•áÊµË8wöÌ¥#C3¸¾	ÄO6<^ªjèµìmjí¬MŒæH‡Tc•Ç–Gs²V<£Y¥¶SÃnxPX{øà±!~Öšµ(d’™àĞá‘-<¬öÈ—ù¨v"qvd0œ…Up¤¥:À![Ôc~é ‡ıC=F¨é ’¿ËN£x˜äB³
+¢ê Ü2 @ØubÕbD€Pu@Î£TÈé[@ “û©³@r($n\¿Reøy¶‡ù_» <ù®:¶ıŸ¿÷=½Ç}øö}>ğ§€µ»Ójl6·z
+Ò‡­:iõj_AÊšæâ‚äQçå©|(T˜Ô.ÕšåQÇ±Ô†éPcœ@Œ1Ÿr•9–ÊœZ‡š¹ÇÑ:NU²ÿHAJ²Èçå¹#0"©1Ò1>°wĞ-¾[ÌVÅµÒ¨GE®E”TD)µ+å±(b—	•äÒ4Çú¥.w€BÕ£D¹ÉU’¨êíÑAòv ™Ùí±0„¾*{,©eÑ2¤ İ¾Y§ íì,(H¯³¤kÓêCùò¤/•oú
+’¨¯†änõ€¹¬ÄRGŒÁ“•|^•{2»\l·JE5İ£ÎUıdåó06Œ¨=Æn®s—* ”e„½cÈ7HÎÂğ9±—cóh ¬Ò£5ôäë`KöXš€c0ÿ;­êÑ ¾@0	UAÓ—Á( `ÆD«C|,ŒZŒi…ÜàUÍcv{	¼ÌŞX-cµìuUzƒôÊ¯ ı@4¿¨ˆ‹!    IEND®B`‚ ‰PNG
+
+   IHDR   d   "   ©ã|%   	pHYs  Ã  ÃÇo¨d  ;ID

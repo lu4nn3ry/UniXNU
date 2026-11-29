@@ -432,217 +432,21 @@ Xiaomi 13 \(fuxi\). Board files from the UniXNU device template, the FTM5 touch 
 - The RPMh votes are needed \(680a818, image p4-power0, fastboot entered by hand from a panic screen\): with fuxi-touch-power=0 only the two rail votes are skipped, and the controller never answers. No ready event after three resets and the 4-wire fallback \(FTS\_ERR\_CHIP\), chip id 00 00, while no transfer failed; with the votes every boot reads 36 40.
 - ShengHidInput is not selected as a catalog component: that would pull in its catalog dependency ShengNovatekTouch, and UniXNU's build-sheng-hid-input.py reads a prelinked reference candidate that only an earlier sheng build leaves. fuxi builds the unchanged source with its own script, as it does the PMGR bridge. IOHIDFamily sits at the same addresses in the fuxi kernel as in UniXNU's reference: the pinned constructor, handleStart and handleReport instructions match, getMetaClass returns the bound metaclass, and IOHIDDevice overrides the same 18 IOService slots, with its 56 own slots in the kext.
 - The touch archive also holds FuxiSysProbe.cpp, whose SYS row follows the SMP and HID rows of the panic message; it is empty until a root is mounted, so the reports of the earlier boots are unchanged.
-- HID on the device \(22579b4, images h2-edge and h3-sgi\): IOHIDFamily and IOHIDEventDriver load, IOHIDDevice has 208 bytes, IOHIDResource is found, NativeHidInput's metaclass registers and the touch-only device starts, but no IOHIDEventDriver attaches below it, so no report is sent. NativeHidInput's comments name sheng's default device \(keyboard collection first, digitizer second\) as the arrangement whose event driver attaches on hardware; FuxiHidProbe.cpp now creates that one, which needs sheng-touch-hid=1 for its digitizer.
-- HID reports reach IOHIDFamily \(11db5c0, images h4-hid and h5-edge\): an IOHIDEventDriver attaches to sheng's default device, every published contact set goes out as a digitizer report without error \(68 and 40\), and NativeHidInput's edge wrapper is installed on the event driver.
-
-### å®Œæˆæ¡ä»¶
-
-- Touches map to the display, simultaneous contacts keep stable IDs, release events arrive, and buttons produce expected HID reports.
-
-### å½“å‰èŒƒå›´
-
-- One boot of stage 4 reset the phone for an unknown reason \(see findings\). Unverified: whether the done bit latches without the TCS interrupt, stable contact IDs over longer gestures, and the HID orientation on a portrait panel. HID reports reach IOHIDFamily on the device; no user-space consumer has read them yet.
-- GENI has no setting for the 10 us chip-select hold the vendor driver uses \(SPI\_DELAY\_CS\).
-
-### ä¸‹ä¸€æ­¥
-
-- Check the HID orientation and contact identifiers once backboardd reads the reports, which needs a display path; the buttons need a driver. If a reset happens again, record how the phone reached fastboot and what ran before it.
-
-### è¯æ®
-
-- `source`: [FTM5 protocol and contact tracking with host tests](https://github.com/OddlyLabs/FuxiFtsTouch)
-- `source`: [Staged board probe](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/package/FuxiTouchProbe.cpp)
-- `source`: [Touch facts with sources and the Android measurements \(sections 2 and 6\)](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/fuxi_touch_panel_porting.md)
-- `device`: [Stage 3 report on the panic screen: reset status 0 after 1 attempt, last event 03 00 00 \(ready\), chip id 36 40, SPI at 12000000 Hz, no transfer error](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of the run 41378843724 image (SHA-256 e360c41aa4057d27)</code>. Revision: `e90113974b1186120e4eb4c3f77bfb8d909934bf`.
-- `device`: [Stage 4 report on the panic screen: in1 mv8 up1, position 2885,18595, no error, no failed transfer](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image p3-poll (SHA-256 d17cc5498a404abd): fuxi-touch=4 fuxi-touch-poll=1 fuxi-touch-panic=2</code>. Revision: `484a6508b6b37c780500a9742f2e2b4cee3cd4a7`.
-- `device`: [The phone reset by itself after the bands; Android up 65 s after the boot command; no report](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image t4b-touch (SHA-256 ca080270f58e179c): fuxi-touch=4 fuxi-touch-panic=2</code>. Revision: `484a6508b6b37c780500a9742f2e2b4cee3cd4a7`.
-- `device`: [Stage 4 report with the interrupt: in1 mv9 up1, position 1295,16685, irq11/0, rd12, no error, no failed transfer](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image t4c-diag (SHA-256 dd04ebd82e680c5f): fuxi-touch=4 fuxi-touch-panic=2 armcpu-diagnostics=1</code>. Revision: `484a6508b6b37c780500a9742f2e2b4cee3cd4a7`.
-- `device`: [Stage 4 report with the interrupt: in1 mv8 up1, position 1635,19935, irq10/0, rd11, no error, no failed transfer; no reset this time](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>second fastboot boot of image t4b-touch (SHA-256 ca080270f58e179c): fuxi-touch=4 fuxi-touch-panic=2</code>. Revision: `484a6508b6b37c780500a9742f2e2b4cee3cd4a7`.
-- `device`: [Two fingers, one lifted: in2 mv539 up1 c1 at 3095,15215, irq290/0, rd291, no error, no failed transfer; no reset](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>third fastboot boot of image t4b-touch (SHA-256 ca080270f58e179c), from running Android through adb reboot bootloader</code>. Revision: `484a6508b6b37c780500a9742f2e2b4cee3cd4a7`.
-- `device`: [Two fingers, one lifted: in2 mv221 up1 c1 at 3575,13965, irq113/0, rd114, no error, no failed transfer; no reset](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image m1-touch (SHA-256 be38300f17d03ca1): uefi-fuxi c5793bc2, fuxi-touch=4 fuxi-touch-panic=2</code>. Revision: `740711055534bd48f056f25d7bbc2673b1f57044`.
-- `device`: [Two fingers, one lifted: in2 mv80 up1 c1 at 4095,17295, irq43/0, rd44, no error, no failed transfer; no reset](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image s1-smp (SHA-256 281e450dddc9dea5): sheng-smp=1 armcpu-spi-ipi=1 armcpu-diagnostics=1 fuxi-touch=4 fuxi-touch-panic=2</code>. Revision: `740711055534bd48f056f25d7bbc2673b1f57044`.
-- `device`: [Two fingers, one lifted, all cores running: in2 mv167 up1 c1 at 7495,11165, irq86/0, rd87, no error; the probe reported from core 3](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image s2-smp (SHA-256 6ca28d294bb2b318): sheng-smp=1 armcpu-spi-ipi=1 armcpu-diagnostics=1 fuxi-touch=4 fuxi-touch-panic=2</code>. Revision: `680a818ff5efbd920d03dbedd87963d5c6116fbc`.
-- `device`: [One tap, all cores running with IPIs: in1 mv6 up1 at 3665,16785, irq8/0, rd9, no error; the probe reported from core 4](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image s3-selfipi (SHA-256 ff832779a415c262): sheng-smp=1 armcpu-spi-ipi=1 armcpu-self-ipi=1 fuxi-touch=4 fuxi-touch-panic=2</code>. Revision: `680a818ff5efbd920d03dbedd87963d5c6116fbc`.
-- `device`: [Stage 2 of 4, error -19 at step 7: reset -19 after 3 tries and the 4-wire fallback, chip id 00 00, no ready event, no failed transfer](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image p4-power0 (SHA-256 a2c0581f2ea1cacb): fuxi-touch=4 fuxi-touch-panic=2 fuxi-touch-power=0</code>. Revision: `680a818ff5efbd920d03dbedd87963d5c6116fbc`.
-- `host`: [IOHIDFamily contract: instructions, metaclass, 207-slot vtable and IOService bindings as pinned](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/ci/check-hid-bindings.py)
-  Command: <code>python3 ci/check-hid-bindings.py &lt;prelinked kernel of run 41419783238&gt; --contract-only</code>. Revision: `680a818ff5efbd920d03dbedd87963d5c6116fbc`.
-- `host`: [The HID archive, its bindings and FuxiHidProbe.cpp link; the only undefined symbol is \_native\_buttons\_set\_sink, NativeHidInput's weak import for the combined device's buttons, which a static kernel link still needs defined. FuxiHidProbe.cpp now defines it and never calls the sink.](https://github.com/OddlyLabs/unixnu-fuxi/actions/runs/41437861526)
-  Command: <code>CI build of the kernel (run 41437861526)</code>. Revision: `9a04dd78c087b9a7e5a3a87452e9149603e99107`.
-- `device`: [HID st6 fam0 evd0 sz208 res1 meta0 dev4 drv0 up1 rep0: the touch-only device started, no event driver attached, no report](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image h2-edge (SHA-256 65d0dbc3039bec62): sheng-smp=1 armcpu-spi-ipi=1 armcpu-self-ipi=1 fuxi-touch=4 fuxi-touch-hid=1 fuxi-touch-panic=2 armcpu-edge=1</code>. Revision: `22579b483fd9f982aef8883f14932208a7953700`.
-- `device`: [HID as in h2-edge \(drv0, rep0\); touch path unchanged: irq383/0, no error](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image h3-sgi (SHA-256 b7064ed8aff71697): sheng-smp=1 armcpu-self-ipi=1 fuxi-touch=4 fuxi-touch-hid=1 fuxi-touch-panic=2</code>. Revision: `22579b483fd9f982aef8883f14932208a7953700`.
-- `device`: [HID drv1 tk10/1 rep68/0 edge1, FTS hid68: the event driver attached and all 68 contact sets went out as HID reports](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image h4-hid (SHA-256 10955c46c71c7b35): fuxi-touch=4 fuxi-touch-hid=1 sheng-touch-hid=1 fuxi-touch-panic=2</code>. Revision: `11db5c00e84246681b9c9c06582d4eb31fb6ae26`.
-- `device`: [FTS id3640 rc0 rst0/1 with the rails on \(vdd40900 avdd41b00, tcs2\); one tap through the interrupt: in1 mv53 up1 er0/00 rdy0 c0 6319,15011 irq55/0 rd56, no transfer error; HID st6 dev4 drv1 up1 tk340/1 rep44/0 edge1; the 44 contact sets went out as HID reports](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-13-first-boot.md)
-  Command: <code>fastboot boot of the run 43220330720 image (SHA-256 f4813a48...), one tap on the second unit (8 GiB, HyperOS 4.0.0.12)</code>. Revision: `ed31173e88e730e37e93aa8ec30f59f3602d7e76`.
-
-## GPU {#gpu}
-
-`planned`
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- Adreno 740 of SM8550, the same GPU as sheng.
-
-### é…ç½®
-
-- CONFIG\_XNU\_NATIVE\_ADRENO is not set.
-
-### æ“ä½œæ­¥éª¤
-
-- Reuse the sheng GPU components after display and storage work.
-
-### å¼€å‘ç»éªŒ
-
-- scripts/pull-fuxi-gpu-firmware.sh reads the Adreno 740 ZAP shader of this phone from the vendor directory: a740\_zap.mdt plus .b00-.b02, world readable and without root. scripts/squash-mdt.py joins the three segments into a 12088-byte 32-bit ELF that scripts/data/fuxi-gpu-inputs.json pins at sha256 d7b9ec43. That is the same size the OnePlus Ace 3 port pins for its own ZAP, so the shader is the shared A740 one and only the vendor signature differs. The ZAP is the only board-owned GPU input because TrustZone \(PAS\) authenticates it, so no other device image can stand in; GMU and SQE stay the shared SM8550 images.
-- facts/gpu\_memory\_facts.json records what the live device tree says about the GPU path: the kgsl-3d0 register windows \(0x3d00000 plus the dbgc/rscc/isense/cx\_misc/qdss windows\), interrupt 300, the DDR bus table, the pwrlevel bins, and the reserved-memory carveout gpu\_micro\_code\_region@9b09a000 \(8 KiB\) that the ZAP image is loaded into. The whole tree was decompiled from /sys/firmware/fdt with \_unixnu/fdt2dts.py; the .dts stays out of the repository because the same values are already summarised here.
-- No fuxi GPU observation yet.
-
-### å®Œæˆæ¡ä»¶
-
-- GPU submissions complete, mapping/fence handling is correct, a known image renders, and the selected Metal client presents it.
-
-### å½“å‰èŒƒå›´
-
-- Not started.
-
-### ä¸‹ä¸€æ­¥
-
-- None before the first boot.
-
-### è¯æ®
-
-æŒ‰ä¸‹ä¸€æ­¥æ“ä½œæ”¶é›†è¯æ®ã€‚
-
-## ç½‘ç»œ {#network}
-
-`planned`
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- The Wi-Fi chip of the board, from the stock device tree.
-
-### é…ç½®
-
-- No network component is selected.
-
-### æ“ä½œæ­¥éª¤
-
-- Identify the Wi-Fi chip and its bus.
-
-### å¼€å‘ç»éªŒ
-
-- No fuxi network observation yet.
-
-### å®Œæˆæ¡ä»¶
-
-- Scanning, association, address configuration and sustained receive/transmit traffic pass with the selected firmware.
-
-### å½“å‰èŒƒå›´
-
-- Not started.
-
-### ä¸‹ä¸€æ­¥
-
-- None before the first boot.
-
-### è¯æ®
-
-æŒ‰ä¸‹ä¸€æ­¥æ“ä½œæ”¶é›†è¯æ®ã€‚
-
-## éŸ³é¢‘ {#audio}
-
-`planned`
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- The audio DSP and codec of the board.
-
-### é…ç½®
-
-- No audio component is selected.
-
-### æ“ä½œæ­¥éª¤
-
-- Identify the codec and amplifiers from the stock device tree.
-
-### å¼€å‘ç»éªŒ
-
-- No fuxi audio observation yet.
-
-### å®Œæˆæ¡ä»¶
-
-- Each declared route carries the selected audio format through playback or capture and handles start/stop correctly.
-
-### å½“å‰èŒƒå›´
-
-- Not started.
-
-### ä¸‹ä¸€æ­¥
-
-- None before the first boot.
-
-### è¯æ®
-
-æŒ‰ä¸‹ä¸€æ­¥æ“ä½œæ”¶é›†è¯æ®ã€‚
-
-## ç”µæº {#power}
-
-`implemented`
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- RPMh command database \(/sys/kernel/debug/cmd-db on Android\) and the regulator summary with the screen on and off.
-
-### é…ç½®
-
-- package/QcomRpmh.c and QcomRpmh.h are the UniXNU-sheng RPMh helpers; the touch probe uses them for its two rails.
-- PMGR bridge for AMFI: package/ShengPlatformPower.cpp is an unchanged copy of UniXNU-sheng's \(08cde20\); scripts/build-fuxi-platform-power.py builds it into build/sheng-platform-power/libShengPlatformPower.a, which build-xnu-4k-baseline.sh force-loads with CONFIG\_XNU\_SHENG\_PMGR=y; the SoC patch sheng-platform-power.patch calls sheng\_pmgr\_run\(\) in bsd\_init after bsd\_bufferinit, and the boot argument sheng-pmgr=2 makes it publish the original ApplePMGRNub with a ShengPlatformPower provider.
-
-### æ“ä½œæ­¥éª¤
-
-- Record each rail a driver needs from the command database and the regulator summary.
-- PMGR bridge: ci/check-pmgr-bridge.py checks the linked kernel \(the image job runs it after the prelink\).
-
-### å¼€å‘ç»éªŒ
-
-- Panel rails vci 3.0 V, vddio 1.8 V and vddd 1.5 V are off while the screen is off; the touch rails stay on.
-- Without a PMGR the boot panics with 'AMFI: No PMGR?' at ConfigurationSettings.cpp:235 \(2026-11-02, the first stage 4 image\): AMFI, prelinked unchanged, waits for an ApplePMGRNub service from a thread call. Stage 3 images never showed it because the touch probe panics first, within a second of bsd\_init.
-- What AMFI does with the nub \(UniXNU scripts/audit-amfi-pmgr-contract.py, checked in this kernel by ci/check-pmgr-bridge.py\): it reads through the nub, ORs in bit 2 and writes the value back; the nub dispatches to the provider at nub+0x88, slots 320 and 321, and ApplePMGR's own implementations return 0xffffffff and do nothing, as the iPad's AppleT8011PMGR does. No power hardware is involved.
-- UniXNU-sheng's build script checks the provider table against a prelinked candidate left by an earlier local build, which a fresh CI tree lacks \(Kerfand published such a kernel as a release asset, which this repository does not do: it holds Apple's kernelcache\). scripts/build-fuxi-platform-power.py keeps every object check and binds slots 320 and 321 to the audited addresses; ci/check-pmgr-bridge.py checks the provider table, the instruction contract and the bsd\_init call in the kernel that ships.
-- On the device the bridge satisfies AMFI \(484a650, image p1-pmgr, no touch probe\): the boot passes the old panic and ends in the root device wait \(60 s in the source, not measured\) with Failed to mount root device, the expected end for a payload without a root volume. No unimplemented-operation panic appeared on the way.
-
-### å®Œæˆæ¡ä»¶
-
-- Declared power controls and battery readings match observations; each claimed sleep/resume transition restores its dependent peripherals.
-
-### å½“å‰èŒƒå›´
-
-- Only the touch rails are used.
-- The PMGR bridge is not power management: every power operation of ShengPlatformPower panics \(ShengPlatformPower: unimplemented operation N\), so anything that asks the PMGR for CPU, clock or sleep control stops the boot with that message.
-
-### ä¸‹ä¸€æ­¥
-
-- None for the bridge. Record the operation number if a ShengPlatformPower panic ever appears; the next power work is the panel rails, when a display driver needs them.
-
-### è¯æ®
-
-- `device`: [Panic screen: AMFI: No PMGR? at ConfigurationSettings.cpp:235, from a thread call; no touch report](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of the stage 4 image t4-touch (SHA-256 a43145873cbdfd7e): the run 41378843724 kernel with fuxi-touch=4 fuxi-touch-panic=2</code>. Revision: `d7aaf7d94f7ef6ec44abab4f60f61013a969e374`.
-- `source`: [UniXNU-sheng PMGR bridge, unchanged](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/package/ShengPlatformPower.cpp)
-- `device`: [Panel: Failed to mount root device at IOKitBSDInit.cpp:984 \(frames IOFindBSDRoot, bsd\_init, kernel\_bootstrap\_thread\); no reset](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
+- HID on the device \(22579b4, images h2-edge and h3-sgi\): IOHIDFamily and IOHIDEventDriver load, IOHIDDevice has 208 bytes, IOHIDResource is found, NativeHidInput's metaclass registers and the touch-only device starts, but no IOHIDEventDriver attaches below it, so no report is sentph-M0ÿÖ‹E0‹p‹Îÿph-M0ÿÖ‹ø‹E,‹p‹Îÿph-M,ÿÖ‹MìWèÕûöÿh€   j ÿu`ÇE,üc1èd h€   j ÿudèd ÿu`è8H ÿudè0H ƒÄ M0è¥mûÿM,è}<Üÿ‹Eì‹Môd‰    Y_^[‹À   3ÍèÏF ¥Ä   ]Â hd1è»wÚÿj EhÇEü    PM èö~ÿÿh`¼6E PèŒc ÌÌÌÌÌÌÌÌU¬$dÿÿÿìœ   jÿh1‹,d¡    Pƒì0¡ ØB3Å‰…˜   SVWPEôd£    ‰MÜ‹…¤   ¿   ‹µ¬   ‹°   ‰EĞ‰EØ‹…¨   ÇEÔ    ÇEü    ‹H(‹@,‰Mä‰Eà‰Eè…Ét‹ÇğÁMäè2½ÿÿƒ}à „,  ‹…¨   ‹P(‹H,‰Uä‰Mè…ÒtğÁ:ÇEü   …É„3  ‹EÜƒÀPQMDèÿoûÿMäÆEüèã¼ÿÿƒ~‹Fr‹6P‹EDV‹p‹Îÿph-MDÿÖjEğÆEğ.P‹ED‹p‹Îÿph-MDÿÖƒ{‹Cr‹P‹EDS‹p‹Îÿph-MDÿÖMDèÎwûÿPMìèµqûÿ‹]ØMìSÆEüèEvûÿEÄÇEÔ   PMìèÒvûÿÿuĞ‹ËÆEüÿuÈÿuÄÿsèK§àÿMÄè3:ÜÿMìèËrûÿMDèrûÿ‹Ã‹Môd‰    Y_^[‹˜   3ÍèÖD ¥œ   ]Â hüb1M è¿uÚÿj E ÇEü   PMèú|ÿÿh`¼6EPèa j Mèò~İÿh°Æ2EPèxa ÌÌÌÌU¬$dÿÿÿìœ   jÿhx‹,d¡    Pƒì¡ ØB3Å‰…˜   SVWPEôd£    ‰Mà‹…¤   ¿   ‹µ¬   ‹°   ‰Eì‰EÜ‹…¨   ‹H ‹@$‰Mä‰Eì‰Eè…Ét‹ÇğÁMäè»ÿÿƒ}ì „ã   ‹¨   ‹A ‹I$‰Eä‰Mè…ÀtğÁ8ÇEü   …É„ê   ‹EàƒÀPQMDèíûÿMäÆEüèA»ÿÿƒ~‹Fr‹6P‹EDV‹p‹Îÿph-MDÿÖjEğÆEğ.P‹ED‹p‹Îÿph-MDÿÖƒ{‹Cr‹P‹EDS‹p‹Îÿph-MDÿÖMDèìñûÿ‹MÜPèã÷öÿMDèëîûÿ‹EÜ‹Môd‰    Y_^[‹˜   3ÍèC ¥œ   ]Â h¤b1M ètÚÿj E ÇEü    PMèA{ÿÿh`¼6EPè×_ j Mè9}İÿh°Æ2EPè¿_ ÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿhû‹,d¡    Pìä   ¡ ØB3Å‰EğSVWPEôd£    ‰Lÿÿÿ‹Eÿÿÿ‹]‹u‰…@ÿÿÿÇEü    ‰…HÿÿÿÇ…Dÿÿÿ    èë®ÿÿVÿÿÿÇEü   èæÿÿ„À„  V‹Ëèëÿÿ‹C…À„  PE¨Pèƒ‘ÿÿƒÄ‹CÆEü…À„   PEÀPèg‘ÿÿƒÄVÿÿÿÆEüè4Ïÿÿ‹ğ‰µ<ÿÿÿÆEü…ö„ï  ‹>EÀPE¨PÿµLÿÿÿ‹…0ÿÿÿP‹Ïÿph-‹Îÿ×…0ÿÿÿÆEüPEØPè†ÙÿÿƒÄEØÆEüP‹Ëèä  ‹HÿÿÿE¨P‹Ëè3|Úÿj.‹ËÇ…Dÿÿÿ   è cÛÿƒ}ÔEÀÿuĞCEÀ‹ËPèšÈÚÿj.‹ËèábÛÿƒ}ìEØÿuèCEØ‹ËPè{ÈÚÿ‹Uìƒúr,‹MØB‹Áú   r‹IüƒÂ#+ÁƒÀüƒø‡–   RQèè@ ƒÄ0ÿÿÿÇEè    ÇEì   ÆEØ è6Üÿ‹ÎèyÚÿ‹UÔƒúr(‹MÀB‹Áú   r‹IüƒÂ#+ÁƒÀüƒøwBRQè”@ ƒÄ‹U¼ÇEĞ    ÇEÔ   ÆEÀ ƒúr.‹M¨B‹Áú   r‹IüƒÂ#+ÁƒÀüƒøvÿèd-RQèL@ ƒÄÿÿÿÇE¸    ÇE¼   ÆE¨ è^µÿÿ‹Ã‹Môd‰    Y_^[‹Mğ3Íè4@ ‹å]Â j V|ÿÿÿèàzÿÿh\»6…|ÿÿÿPè] j |ÿÿÿèbzİÿh°Æ2…|ÿÿÿPèå\ j PÿÿÿèDzİÿh°Æ2…PÿÿÿPèÇ\ ÌÌÌAÃÌÌÌÌÌÌÌÌÌÌÌÌ‹AÃÌÌÌÌÌÌÌÌÌÌÌÌV‹t$W‹ù‹F‹W‰G‹‰V‹‰_‰^Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌV‹t$W‹ù‹F‹W‰G‹‰V‹‰_‰^Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌUl$Œƒìtjÿh`Œ,d¡    Pƒì8¡ ØB3Å‰EpSVWPEôd£    ‰Mè‹]|EÜ‹½€   SPèšÿÿƒÄ‹Mà¸«ªª*‹uÜ+Î÷éÇEü    Áú‹ÂÁèÂƒø‚4  F0‹ÏPFPVè  ‹O…É„G  hhØBh8ØBEXPèÀ¡ÿÿ‹uè‹UlÆEü‹6‹Ş‹{€ u?ƒúMXWCMXƒ$r‹WÿuhQÿw Rèæ’ÚÿÁèƒÄ„Àt‹ë‹ß‹?€ ‹UltÁ‰uì;Şt2ƒ{${r‹{ÿs ƒúEXWCEXÿuhPè ’ÚÿÁèƒÄ„Àu‰]ìë‰uì‹Ş;Ş„°  M¼èœªÿÿEXÆEüPM¼èÌáÿÿ„ÀEX„©  PM¼è(Ëÿÿ‹ğ‰uìMìÆEüè÷»ÿÿ‹Ø‹EÜƒÀ0PELPèÑÿÿƒÄ‹}Ü‹PÆEüOQW‹z‹Ïÿuèÿph-‹Ëÿ×MLˆEóèÆ2Üÿ…öt‹Îè«uÚÿM¼è“²ÿÿMXè[oÚÿ‹}Ü…ÿ„   ‹]à;ûtT‹÷€    ‹Nƒùr+‹Aù   r‹PüƒÁ#+ÂƒÀüƒø‡‰   ‹ÂQPè= ƒÄÇF    ÇF   Æ ƒÆ;óuµ‹Mä¸«ªª*+Ï÷éÁú‹ÂÁèÂ@Ááù   r®è‹WüƒÁ#+úGüƒøw.‹úQWè³< ƒÄŠEó‹Môd‰    Y_^[‹Mp3Íè·< et]Â ÿèd-h@c1M@èmÚÿj SE@ÆEüPM èÚrÿÿh»6E PèpY j M èÒvİÿh°Æ2E PèXY j EXPM,èFvÿÿhœ»6E,Pè<Y j PM èıvÿÿh\»6E Pè#Y ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ‹AVWÿt$‹pyÿt$‹Îÿph-‹ÏÿÖ_^Â ÌÌÌÌÌÌÌÌÌÌÌÌ‹AVWÿt$‹pyÿt$‹Îÿph-‹ÏÿÖ_^Â ÌÌÌÌÌÌÌÌÌÌÌÌ‹AVWÿt$‹pyÿt$‹Îÿph-‹ÏÿÖ_^Â ÌÌÌÌÌÌÌÌÌÌÌÌƒìSVWÿt$$‹ùD$ÿt$$ÿt$$‹7P‹v‹Îÿph-‹ÏÿÖÿt$(Pèìÿÿ‹L$ƒÄŠØ…Ét-‹T$+Ñú   r®è‹qüƒÂ#+ÎAüƒøw‹ÎRQè; ƒÄ_^ŠÃ[ƒÄÂ ÿèd-ÌƒìSVWÿt$$‹ùD$ÿt$$ÿt$$‹7P‹v‹Îÿph-‹ÏÿÖÿt$(Pèlÿÿ‹L$ƒÄŠØ…Ét-‹T$+Ñú   r®è‹qüƒÂ#+ÎAüƒøw‹ÎRQèƒ: ƒÄ_^ŠÃ[ƒÄÂ ÿèd-ÌƒìSVWÿt$$‹ùD$ÿt$$ÿt$$‹7P‹v‹Îÿph-‹ÏÿÖÿt$(Pèìÿÿ‹L$ƒÄŠØ…Ét-‹T$+Ñú   r®è‹qüƒÂ#+ÎAüƒøw‹ÎRQè: ƒÄ_^ŠÃ[ƒÄÂ ÿèd-ÌU¬$dÿÿÿìœ   jÿhÈŒ,d¡    Pƒì<¡ ØB3Å‰…˜   SVWPEôd£    ‰MÜ‹…¤   ‹½¨   ‹¬   ‹P(‹p,‰Uà‰uä…Òt	¸   ğÁMàèÑ°ÿÿ…ö„d  ‹µ°   UïR‹‹F+ÁÑèÁPQM¸èZÿÿ‹NUï‹ÁÇEü   +RÑèQPMÄè:ÿÿEÄÆEüPE¸PMèè&dûÿEĞÆEüPMèèölûÿ‹…¤   ‹P(‹H,‰Uà‰Mä…Òt	¸   ğÁÆEü…É„  ‹EÜƒÀPQMDè;cûÿMàÆEüè°ÿÿƒ‹Gr‹?P‹EDW‹p‹Îÿph-MDÿÖjEğÆEğ.P‹ED‹p‹Îÿph-MDÿÖƒ{‹Cr‹P‹EDS‹p‹Îÿph-MDÿÖEĞPMDèFmûÿMDŠØèŒeûÿMĞè¤-ÜÿMèè<fûÿMÄè”-ÜÿM¸èŒ-ÜÿŠÃ‹Môd‰    Y_^[‹˜   3Íè?8 ¥œ   ]Â hüb1M è(iÚÿj E ÇEü    PMè3qÿÿh¼6EPèùT j Mè[rİÿh°Æ2EPèáT ÌÌÌÌÌÌÌÌÌÌÌÌÌU¬$dÿÿÿìœ   jÿh,d¡    Pƒì¡ ØB3Å‰…˜   SVWPEôd£    ‰Mà‹…°   ¿   ‹µ¨   ‹¬   ‰EÜ‹…¤   ‹H ‹@$‰Mè‰Eä‰Eì…Ét‹ÇğÁMèèó®ÿÿƒ}ä „Ş   ‹¤   ‹A ‹I$‰Eè‰Mì…ÀtğÁ8ÇEü   …É„å   ‹EàƒÀPQMDè áûÿMèÆEüè¤®ÿÿƒ~‹Fr‹6P‹EDV‹p‹Îÿph-MDÿÖjEğÆEğ.P‹ED‹p‹Îÿph-MDÿÖƒ{‹Cr‹P‹EDS‹p‹Îÿph-MDÿÖÿuÜMDèœæûÿMDŠØèRâûÿŠÃ‹Môd‰    Y_^[‹˜   3Íè…6 ¥œ   ]Â h¤b1M èngÚÿj E ÇEü    PMèyoÿÿh¼6EPè?S j Mè¡pİÿh°Æ2EPè'S ÌÌÌU‹ìjÿhI,d¡    Pƒì8¡ ØB3Å‰EğSVWPEôd£    ‹ù‹]‹Ë‹u‰]¼ÇEü    ÇEÀ    èe  SV‹ÏÇEü    ÇEÀ   è~öÿÿ„Àt ‹Ã‹Môd‰    Y_^[‹Mğ3Íè°5 ‹å]Â j MÄèğnÿÿh¼6EÄPè†R ÌÌU‹ìjÿhx,d¡    PQ¡ ØB3ÅPEôd£    ÿuEğPè¡ØıÿÿuMğÇEü    èßŸæÿMğègçÿ‹E‹Môd‰    Y‹å]Â ÌÌÌU‹ìjÿh¨,d¡    PQ¡ ØB3ÅPEôd£    ÿuEğPèÁ_şÿÿuMğÇEü    èŸæÿMğèçÿ‹E‹Môd‰    Y‹å]Â ÌÌÌ‹D$ÃÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿhĞ,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‰eğ‹ù‹E‹]Sò òEèèniæÿ‹ğ;7tOƒ~$Vr‹Vƒ{‹Ër‹ÿv RÿsQèÅˆÚÿÁèƒÄ„Àu"ƒ~( N(tÇEü    èöœæÿİ]àòEàòEèİEè‹Môd‰    Y_^[‹å]Â ¸G&ÃÌÌÌÌÌÌÌÌÌÌÌÌSUVW‹|$‹Ï‹/‹_Ç    ÇG    è?Nñÿ‹t$‹Î‹F‰G‹ÇF    ‰Ç    èNñÿ_‰^‰.^][ÃÌÌÌU‹ìjÿh,d¡    PQV¡ ØB3ÅPEôd£    ‹ñ‰uğÇ    ÇF    ÇEü    ÇF    ÇF    ÇF     ÇF$   ÆF ÿuÆEüÿuÿuè‘  ‹Æ‹Môd‰    Y^‹å]Â ÌÌÌÌÌÌÌÌÌÌÌÌÌ‹T$‹‰‹B‰A‹BÇ    ÇB    ‰A‹B‰A‹ÁÇB    ÇB    ÇA     ÇA$    BAó~B fÖA ÇB     ÇB$   ÆB Â ÌÌÌÌU‹ìjÿha,d¡    Pƒìd¡ ØB3Å‰EğVWPEôd£    ‹ñ‰u”‹}j4‰uè"2 ‹ÈƒÄ‰M”ÇEü    …Ét‹G…À„„   Pè00şÿë3ÀP‹ÎÇEüÿÿÿÿè­ÿğÿj4ÇEü   èİ1 ƒÄ‰E”ÆEü…Àt‹O…Ét`Q‹Èèò/şÿë3ÀPNÆEüèqÿğÿOÆEüQNè¡lÚÿ‹Æ‹Môd‰    Y_^‹Mğ3ÍèØ1 ‹å]Â j MÄè(lİÿh°Æ2EÄPè®N j M˜èlİÿh°Æ2E˜Pè–N ÌÌU‹ìjÿh¾,d¡    Pƒì`¡ ØB3Å‰EğSVWPEôd£    ‹ù‰}¨‹u‰}”Ç    ÇG    ÇEü    ÇG    ÇG    ÇG     ÇG$   ÆG E˜ÆEüVPè¸‚ÿÿƒÄ‹Mœ¸«ªª*‹]˜+Ë÷éÆEüÁú‹ÂÁèÂƒø‚B  E¤SPèÕÿÿƒÄ‹Ï‹ğèIKñÿ‹FƒËÿ‰G‹ÇF    ‰Ç    ‹M¤…ÉtC‹ÃğÁÃu9‹u¨…öt‹Îè`2şÿj4Vè†0 ƒÄ‹u¤ÇE¨    …öt‹ÎèÀÛÿjVèf0 ƒÄ‹E˜ƒÀPE¤PèUÿÿƒÄO‹ğèÈJñÿ‹F‰G‹ÇF    ‰GÇ    ‹E¤…ÀtDğÁCÿ…Àu9‹u¨…öt‹Îèà1şÿj4Vè0 ƒÄ‹u¤ÇE¨    …öt‹Îè@ÛÿjVèæ/ ƒÄ‹E˜OƒÀ0;Ètƒx‹Ğr‹ÿpRèåXÚÿM˜è}Şÿ‹Ç‹Môd‰    Y_^[‹Mğ3ÍèÃ/ ‹å]Â h@c1MØè°`Úÿj VEØÆEüPM¬èíeÿÿh»6E¬PèƒL ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿh,d¡    PƒìV¡ ØB3ÅPEôd£    ‹ñ‰uğj4èü. ƒÄ‰EìÇEü    …Àtj ‹Èè¤.şÿë3ÀP‹ÎÇEüÿÿÿÿè‘üğÿj4ÇEü   èÁ. ƒÄ‰EìÆEü…Àtj ‹Èèl.şÿë3ÀPNÆEüè[üğÿÇF     ‹ÆÇF$   ÆF ‹Môd‰    Y^‹å]ÃÌÌÌÌÌÌÌV‹ñ‹N$ƒùr(‹FAù   r‹PüƒÁ#+ÂƒÀüƒøw.‹ÂQPèn. ƒÄNÇF     ÇF$   ÆF èÓHñÿ‹Î^éËHñÿÿèd-ÌÌÌÌÌV‹ñè¸Hñÿ‹T$‹B‰F‹ÇB    ‰‹ÆÇ    ^Â ÌÌÌÌÌÌÌSVW‹Ùè†Hñÿ‹|$K‹G‰C‹ÇG    ‰Ç    ècHñÿ‹GK‰C‹GÇG    ‰CGPÇG    è½µÛÿ_^‹Ã[Â ÌÌÌÌÌU‹ìjÿhn,d¡    Pƒìd¡ ØB3Å‰EğVWPEôd£    ‹ù‹u;÷„Æ  j4è@- ƒÄ‰E¼ÇEü    …Àt‹N…É„Â  Q‹ÈèN+şÿë3ÀPM´ÇEüÿÿÿÿèÊúğÿj4ÇEü   èú, ƒÄ‰E¼ÆEü…Àt‹N…É„  Q‹Èè+şÿë3ÀPM¨ÆEüèŠúğÿFÆEüPMØèºgÚÿ‹7‹Ï‹G‰u°‰E¼Ç    ÇG    èKGñÿ‹E¸O‰G‹E´‰‹G‰EÀ‹G‰E¸ÇG    ÇG    èGñÿ‹E¬‰G‹E¨‰GGEó~G fÖE EØ‹U¤Gó~EèfÖG ƒúr.‹MB‹Áú   r‹IüƒÂ#+ÁƒÀüƒøvÿèd-RQè9, ƒÄ‹MÀƒÎÿ…Ét;‹ÆğÁÆu1‹E¸…Àt‹Èèæ-şÿ‹E¸j4Pè	, ‹MÀƒÄèPÛÿjÿuÀèô+ ƒÄ‹E°…Àt9ğÁ0Fÿ…Àu.‹u¼…öt‹Îè£-şÿj4VèÉ+ ƒÄ‹u°‹ÎèÛÿjVè´+ ƒÄ‹Ç‹Môd‰    Y_^‹Mğ3Íèº+ ‹å]Â j MÄè
+fİÿh°Æ2EÄPèH ÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿh°,d¡    PƒìT¡ ØB3Å‰EğSVWPEôd£    ‹ù‹]E SPèæ|ÿÿƒÄ‹M¤¸«ªª*‹u +Î÷éÇEü    Áú‹ÂÁèÂƒør8N0QNQV‹Ïèn   M èÖxŞÿ‹Ç‹Môd‰    Y_^[‹Mğ3Íèü* ‹å]Â h@c1MØèé[Úÿj SEØÆEüPM¬è&aÿÿh»6E¬Pè¼G ÌÌÌÌÌÌÌÌ‹AÃÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿhğ,d¡    PƒìL¡ ØB3Å‰EğVWPEôd£    ‰MÄ‹E‹u‹}PEÈPèPyÿÿEĞÇEü    VPè?yÿÿƒÄWMØÆEüèÿdÚÿ‹EÄ‹È‹8‹pÇ     Ç@    è“Dñÿ‹MÄ‹EÌ‰uÌ‰A‹EÈ‰‹A‹q‰}Èy‹Ï‰EÀÇ    ÇG    è_Dñÿ‹EÔ‹MÀ‰G‹EĞ‰‹EÄ‰uÔ‰MĞ@E¨ó~@ fÖE¸EØ‹U¼@ó~EèfÖ@ ƒúr1‹M¨B‹Áú   r‹IüƒÂ#+ÁƒÀüƒøvÿèd-RQèo) ‹MĞƒÄƒÎÿ…ÉtJ‹ÆğÁÆu@‹}Ô…ÿt‹Ïè+şÿj4WèB) ƒÄ‹}ĞÇEÔ    …ÿt‹Ïè|ÛÿjWè") ƒÄÇEĞ    ‹EÈ…ÀtDğÁ0Fÿ…Àu9‹uÌ…öt‹ÎèÊ*şÿj4Vèğ( ƒÄ‹uÈÇEÌ    …öt‹Îè*ÛÿjVèĞ( ƒÄ‹Môd‰    Y_^‹Mğ3ÍèØ( ‹å]Â ÌÌU‹ìjÿha,d¡    Pƒìp¡ ØB3Å‰EğVWPEôd£    ‹Á‰EŒ‹}‰}„ÇE    Ç    ÇG    ÇG    ‹pÇEü    ÇE   …ö„+  h¨×B‹ÎèK]æÿ‹‰M”;Á„ó  ƒx$H‹Ñr‹ÿqƒ=¼×B¸¨×BRC¨×Bÿ5¸×BPè|ÚÿÁèƒÄ„À…µ  h¨×B‹Îèô\æÿ‹ğ‹E”;ğt<ƒ~$Vr‹Vÿv ƒ=¼×B¸¨×BRC¨×Bÿ5¸×BPè<|ÚÿÁèƒÄ„Àt‹E”‹ğ‰u”E”‹uŒP‹Nè+fğÿ‹N„À„ó   …É„t  h¨×BEˆPèºRşÿ‹MŒÇEü   …É„Á   3öfD  ‹A+Áø;ğƒ©   VE”Pè–ÊıÿEØÆEüPM”èÖ‘æÿƒMM”èZ÷æÿ‹GÆEü9Gt EØº   ÆEØ  ó~EèfÖ@ƒGëMØQP‹Ïè2Iâÿ‹UìÆEüƒúr(‹MØB‹Áú   r‹IüƒÂ#+ÁƒÀüƒøwRQè¯& ƒÄ‹MŒF…É…Rÿÿÿé   ÿèd-MˆèÏúğÿëR…É„   h¨×BE”PèWQşÿEØÇEü   PM”è‘æÿM”ÇE   è•öæÿEØÇEü   P‹Ïè£œâÿMØè;XÚÿ‹Ç‹Môd‰    Y_^‹Mğ3ÍèB& ‹å]Â j MÄè’`İÿh°Æ2EÄPèC j M˜èz`İÿh°Æ2E˜Pè C ÌÌÌÌÌÌÌÌÌÌÌÌƒì8¡ ØB3Ä‰D$4‹D$@WÀV‹t$@‰t$‹IòD$…Ét=T$RPè
+ñÿÿÜˆd1İ\$òD$è* RP‹ÎèÌcåÿ‹L$8‹Æ^3Ìè% ƒÄ8Â j L$èí_İÿh°Æ2D$PèrB ÌÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿhİ,d¡    PƒìD¡ ØB3Å‰EğSVWPEôd£    ‰M¼jèé$ ƒÄ‰EÀÇEü    …Àtj ‹Èè¡½ıÿë3ÀPM°ÇEüÿÿÿÿèíğğÿ‹E‹]´ÇEü   ‹0;p„…   D  jè—$ ‹øƒÄ‰}¸ÆEü…ÿt‹ÏèR²çÿVOÆEüÇÉ.èo_Úÿë3ÿ‰}ÀÆEü…Û„÷   ‹CMÀQ9Ct‹ÈèîæÿƒCëP‹ËèÛğÿMÀÆCÆEüè›ôæÿ‹EƒÆ;pu€jè$ ‹ğƒÄ‰u¸‹}°ÆEü…öt"‹ÎèÏ±çÿÇ º0‰~‰^…ÿt¸   ğÁë3ö‰uÀ‹M¼ÆEü‹I…ÉtlEÀPh¨×Bè#YşÿMÀè+ôæÿ…ÿt4ƒÈÿğÁƒÀÿu(…Ût‹ËèÀ¼ıÿjSèÆ# ƒÄ‹ÏèÛÿjWè´# ƒÄ‹Môd‰    Y_^[‹Mğ3Íè»# ‹å]Â j MÄè^İÿh°Æ2EÄPè‘@ ÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿh'‘,d¡    Pƒì@¡ ØB3Å‰EğSVWPEôd£    ‹ù‹U‹]‹
+‹Rè“( ò^ˆd1jòE´èí" ‹ğƒÄ‰u¼ÇEü    …öt‹Îè¥°çÿòE´ÇTÈ.òFë3ö‰uÀ‹OÇEü   …Ét0EÀPSèXşÿMÀèóæÿ‹Môd‰    Y_^[‹Mğ3ÍèÖ" ‹å]Â j MÄè&]İÿh°Æ2EÄPè¬? ÌÌÌÌÌÌÌÌ‹D$ƒÁ;Ètƒx‹Ğr‹ÿpRè’KÚÿÂ ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌUl$Èƒì8jÿh‘,d¡    Pì˜   ¡ ØB3Å‰E4VWPEôd£    ‹ñ‹}@M¬ÇE    ‰} Ç…\ÿÿÿŒS.ÿXc-j j …`ÿÿÿÇEü    P\ÿÿÿÇE   ÿ b-‹…\ÿÿÿÇEü   ‹@Ç„\ÿÿÿˆS.‹…\ÿÿÿ‹HA°‰„Xÿÿÿ`ÿÿÿÿXb-Ç…`ÿÿÿHS.ÇE˜    ÇEœ   ‹FÇEü   …À„Ù   \ÿÿÿQPè–rÿÿ…\ÿÿÿj.Pè¸·Şÿ‹FƒÄ…À„°   \ÿÿÿQPèmrÿÿ…\ÿÿÿj.Pè·Şÿ‹N FƒÄƒxr‹ QP…\ÿÿÿPèğ…ÛÿƒÄ\ÿÿÿWèñ_Ûÿ‹…\ÿÿÿ‹@Ç„\ÿÿÿˆS.‹\ÿÿÿ‹QJ°‰ŒXÿÿÿ`ÿÿÿè/TÛÿdÿÿÿÿ¤b-M¬ÿdb-‹Ç‹Môd‰    Y_^‹M43ÍèÑ  e8]Â j Mè [İÿh°Æ2EPè¦= ÌÌÇ    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÇ    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÇ    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÇ    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÇ    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿh¸‘,d¡    PƒìV¡ ØB3ÅPEôd£    ‹ñÇ    ÇF    ‰uì‰uğjP®èèy ƒÄ‰ ‰@‰@fÇ@‰ÿuğ‹ÎÇEü    ÿuè$  ‹Æ‹Môd‰    Y^‹å]Â Ç    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿhè‘,d¡    PƒìV¡ ØB3ÅPEôd£    ‹ñÇ    ÇF    ‰uì‰uğhˆ   ®èèÖ ƒÄ‰ ‰@‰@fÇ@‰ÿuğ‹ÎÇEü    ÿuè  ‹Æ‹Môd‰    Y^‹å]Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÇ    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿh’,d¡    PƒìV¡ ØB3ÅPEôd£    ‹ñÇ    ÇF    ‰uì‰uğhØ   ®èè& ƒÄ‰ ‰@‰@fÇ@‰ÿuğ‹ÎÇEü    ÿuèÑ  ‹Æ‹Môd‰    Y^‹å]Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÇ    ‹ÁÇA    Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿhH’,d¡    PƒìV¡ ØB3ÅPEôd£    ‹ñÇ    ÇF    ‰uì‰uğhÀ   ®èèv ƒÄ‰ ‰@‰@fÇ@‰ÿuğ‹ÎÇEü    ÿuè¡  ‹Æ‹Môd‰    Y^‹å]Â ÌÌÌÌÌÌÌÌÌÌÌÌÌjP®èè$ ƒÄ‰ ‰@‰@fÇ@ÃÌÌÌÌhˆ   ®èè ƒÄ‰ ‰@‰@fÇ@ÃÌhØ   ®èèá ƒÄ‰ ‰@‰@fÇ@ÃÌhÀ   ®èèÁ ƒÄ‰ ‰@‰@fÇ@ÃÌU‹ìjÿhx’,d¡    PƒìVW¡ ØB3ÅPEôd£    ‹9‰MèÇEü    ÇEì    jP®èèj ‹U‹ğƒÄ‰uìf‹
+f‰NNB‰Mğ‹B‰Af‹Bf‰A‹B ‰A‹B$‰AB(PƒÁ è'WÚÿ‰>‹Æ‰~‰~fÇF  ‹Môd‰    Y_^‹å]Â ÌÌÌÌU‹ìjÿh¨’,d¡    PƒìVW¡ ØB3ÅPEôd£    ‹‰Eğ‰MäÇEü    ÇEè    hˆ   ®èè´ ‹}ƒÄ‰Eèp‹‰HG@GPN8‰uìGFG(F ó~G8fÖF0èuVÚÿGX‹MğFP‹Gh‰F`‹Gp‰Fh‹Gt‰Fl‹Eè‰‰H‰HfÇ@  ‹Môd‰    Y_^‹å]Â ÌÌÌÌU‹ìjÿhà’,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‹‰Eğ‰MäÇEü    ÇEè    hØ   ®èèã ‹u‹ØƒÄ‰]è{V‹Ï‰}ìèÌUÚÿFÆEüPOèÜ!  ‹Eğ‰‰C‰C‹ÃfÇC  ‹Môd‰    Y_^[‹å]Â ÌÌÌÌÌU‹ìjÿh“,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‹‰Eğ‰MäÇEü    ÇEè    hÀ   ®èèC ‹u‹ØƒÄ‰]è{V‹Ï‰}ìè,UÚÿFÆEüPOè"  ‹Eğ‰‰C‰C‹ÃfÇC  ‹Môd‰    Y_^[‹å]Â ÌÌÌÌÌU‹ìjÿh8“,d¡    PƒìV¡ ØB3ÅPEôd£    ‹E‰EèÇEü    ÇEì    jP®èèª ‹U‹ğƒÄ‰uìf‹
+f‰NNB‰Mğ‹B‰Af‹Bf‰A‹B ‰A‹B$‰AB(PƒÁ ègTÚÿ‹E‰‰F‰F‹ÆfÇF  ‹Môd‰    Y^‹å]ÃÌÌÌÌU‹ìjÿhh“,d¡    PƒìVW¡ ØB3ÅPEôd£    ‹E‰EèÇEü    ÇEì    hˆ   ®èèö ‹}ƒÄ‰Eìp‹‰HG@GPN8‰uğGFG(F ó~G8fÖF0è·SÚÿGX‹MìFP‹Gh‰F`‹Gp‰Fh‹Gt‰Fl‹E‰‰A‰A‹ÁfÇA  ‹Môd‰    Y_^‹å]ÃÌÌÌÌÌÌU‹ìjÿh “,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‹E‰EèÇEü    ÇEì    hØ   ®èè% ‹u‹ØƒÄ‰]ì{V‹Ï‰}ğèSÚÿFÆEüPOè  ‹E‰‰C‰C‹ÃfÇC  ‹Môd‰    Y_^[‹å]ÃÌÌÌÌÌÌÌÌÌU‹ìjÿhĞ“,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‹E‰EèÇEü    ÇEì    hÀ   ®èè… ‹u‹ØƒÄ‰]ì{V‹Ï‰}ğènRÚÿFÆEüPOè^  ‹E‰‰C‰C‹ÃfÇC  ‹Môd‰    Y_^[‹å]ÃÌÌÌÌÌÌÌÌÌSVW‹|$‹Ùÿt$‹‹3Vÿpèæ  ‰F‹3‹G‰C‹V€z u8‹
+€y u‹‹Ñ‹È€x tô‰‹‹J‹A€x u‹È‹A€x tõ_^‰J[Â ‰6‹_^[‰@Â ÌÌÌÌÌÌÌÌÌÌÌÌÌSVW‹|$‹Ùÿt$‹‹3Vÿpè¦  ‰F‹3‹G‰C‹V€z u8‹
+€y u‹‹Ñ‹È€x tô‰‹‹J‹A€x u‹È‹A€x tõ_^‰J[Â ‰6‹_^[‰@Â ÌÌÌÌÌÌÌÌÌÌÌÌÌSVW‹|$‹Ùÿt$‹‹3Vÿpè†  ‰F‹3‹G‰C‹V€z u8‹
+€y u‹‹Ñ‹È€x tô‰‹‹J‹A€x u‹È‹A€x tõ_^‰J[Â ‰6‹_^[‰@Â ÌÌÌÌÌÌÌÌÌÌÌÌÌSVW‹|$‹Ùÿt$‹‹3Vÿpè&  ‰F‹3‹G‰C‹V€z u8‹
+€y u‹‹Ñ‹È€x tô‰‹‹J‹A€x u‹È‹A€x tõ_^‰J[Â ‰6‹_^[‰@Â ÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿhø“,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‰eğ‹ù‰}ä‹E‹‰Mì€x …¸   ‰}ÜÇEü    ÇEà    jP®èèÑ ‹U‹ğN‰uàƒÄ‰Mè·Bf‰FB‹B(‰A·B,f‰A‹B0‰A‹B4‰AB8PƒÁ èOÚÿ‹Uì‹M‹Eÿu‰‰VfÇF  ‰FŠAˆF€z Vÿ1EÖÇEü   ‹Ï‰Uì‰Uèèÿÿÿÿu‰‹Ï‹EVÿpèÿÿÿ‹Mì‰F‹Á‹Môd‰    Y_^[‹å]Â ÿuè‹Mäè…-  ‹MäPèü*  ‹Èèõ  j j è@1 ÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿh(”,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‰eğ‹Á‰Eè‹}‹‰Mì€ …Õ   ‰EÜÇEü    ÇEà    hˆ   ®èè ‹ğƒÄ‹G‰uà‰FƒÆGGP‰uäPN8G(FG8F ó~GHfÖF0èONÚÿGh‹MìÿuFP‹Gx‰F`‹‡€   ‰Fh‹‡„   ‰Fl‹uà‹EVÇEü   ‰‰NfÇF  ‰FŠGˆF€y ÿ7EÎ‰Mì‰Mä‹Mèè ÿÿÿÿu‹MèV‰ÿwèïşÿÿ‹Mì‰F‹Á‹Môd‰    Y_^[‹å]Â ÿuä‹MèèH,  ‹MèPè¿)  ‹Èèè  j j èã/ ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌU‹ìjÿh`”,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‰eğ‹Á‰Eè‹M‹‰Uì€y …   y‰EÜÇEü    ÇEà    hØ   ®èè+ ‹ØƒÄ‰]àsW‹Î‰uäèMÚÿGÆEüPNè'  ‹Mì‹}‹Eÿu‹uè‰‰KfÇC  ‰CŠGˆC€y Sÿ7EËÇEü   ‰Mì‰Mä‹Îè6ÿÿÿÿu‰‹ÎSÿwè&ÿÿÿ‹Uì‰C‹Â‹Môd‰    Y_^[‹å]Â ÿuä‹Mèè?+  ‹MèPè¶(  ‹Èè  j j èº. ÌÌÌÌÌÌU‹ìjÿh”,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‰eğ‹Á‰Eè‹M‹‰Uì€y …   y‰EÜÇEü    ÇEà    hÀ   ®èè ‹ØƒÄ‰]àsW‹Î‰uäè÷KÚÿGÆEüPNèç  ‹Mì‹}‹Eÿu‹uè‰‰KfÇC  ‰CŠGˆC€y Sÿ7EËÇEü   ‰Mì‰Mä‹Îè6ÿÿÿÿu‰‹ÎSÿwè&ÿÿÿ‹Uì‰C‹Â‹Môd‰    Y_^[‹å]Â ÿuä‹Mèè?*  ‹MèPè¶'  ‹Èè  j j èš- ÌÌÌÌÌÌU‹ìjÿh¸”,d¡    PƒìVW¡ ØB3ÅPEôd£    ‹9‰MèÇEü    ÇEì    jP®èè
+ ‹U‹ğƒÄ‰uìf‹
+f‰NNB‰Mğ‹B‰Af‹Bf‰A‹B ‰A‹B$‰AB(PƒÁ èÇJÚÿ‰>‹Æ‰~‰~fÇF  ‹Môd‰    Y_^‹å]Â ÌÌÌÌU‹ìjÿhè”,d¡    PƒìVW¡ ØB3ÅPEôd£    ‹‰Eğ‰MäÇEü    ÇEè    hˆ   ®èèT ‹}ƒÄ‰Eèp‹‰HG@GPN8‰uìGFG(F ó~G8fÖF0èJÚÿGX‹MğFP‹Gh‰F`‹Gp‰Fh‹Gt‰Fl‹Eè‰‰H‰HfÇ@  ‹Môd‰    Y_^‹å]Â ÌÌÌÌU‹ìjÿh •,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‹‰Eğ‰MäÇEü    ÇEè    hØ   ®èèƒ ‹u‹ØƒÄ‰]è{V‹Ï‰}ìèlIÚÿFÆEüPOè|  ‹Eğ‰‰C‰C‹ÃfÇC  ‹Môd‰    Y_^[‹å]Â ÌÌÌÌÌU‹ìjÿhP•,d¡    PƒìSVW¡ ØB3ÅPEôd£    ‹‰Eğ‰MäÇEü    ÇEè    hÀ   ®èèã ‹u‹ØƒÄ‰]è{V‹Ï‰}ìèÌHÚÿFÆEüPOè¼  ‹Eğ‰‰C‰C‹ÃfÇC  ‹Môd‰    Y_^[‹å]Â ÌÌÌÌÌV‹ñ‹ÿpÿt$è¯   jPÿ6è¤ ƒÄ^Â ÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌV‹ñ‹ÿpÿt$èÏ   hˆ   ÿ6èq ƒÄ^Â ÌÌÌÌÌÌÌÌÌÌÌÌV‹ñ‹ÿpÿt$èï   hØ   ÿ6èA ƒÄ^Â ÌÌÌÌÌÌÌÌÌÌÌÌV‹ñ‹ÿpÿt$èO  hÀ   ÿ6è ƒÄ^Â ÌÌÌÌÌÌÌÌÌÌÌÌUV‹t$‹é€~ u0S‹\$Wÿv‹ÍSèáÿÿÿ‹ş‹6Oè5s jPWèË ƒÄ€~ tØ_[^]Â ÌÌÌÌÌÌÌÌÌÌÌÌÌUV‹t$‹é€~ u3S‹\$Wÿv‹ÍSèáÿÿÿ‹ş‹6Oè•r hˆ   Wèx ƒÄ€~ tÕ_[^]Â ÌÌÌÌÌÌÌÌÌÌUW‹|$‹é€ uuS‹\$Vÿw‹ÍSèáÿÿÿ‹÷‹?N(èÅ† ‹N$ƒùr(‹FAù   r‹PüƒÁ#+ÂƒÀüƒøw9‹ÂQPè ƒÄhØ   VÇF     ÇF$   ÆF èæ ƒÄ€ t“^[_]Â ÿèd-ÌÌUW‹|$‹é€ uuS‹\$Vÿw‹ÍSèáÿÿÿ‹÷‹?N(è%” ‹N$ƒùr(‹FAù   r‹PüƒÁ#+ÂƒÀüƒøw9‹ÂQPèv ƒÄhÀ   VÇF     ÇF$   ÆF èV ƒÄ€ t“^[_]Â ÿèd-ÌÌUV‹t$‹é€~ u0S‹\$Wÿv‹ÍSèáÿÿÿ‹ş‹6Oèuq jPWè ƒÄ€~ tØ_[^]Â ÌÌÌÌÌÌÌÌÌÌÌÌÌUV‹t$‹é€~ u3S‹\$Wÿv‹ÍSèáÿÿÿ‹ş‹6OèÕp hˆ   Wè¸
+ ƒÄ€~ tÕ_[^]Â ÌÌÌÌÌÌÌÌÌÌUW‹|$‹é€ uuS‹\$Vÿw‹ÍSèáÿÿÿ‹÷‹?N(è… ‹N$ƒùr(‹FAù   r‹PüƒÁ#+ÂƒÀüƒøw9‹ÂQPèF
+ ƒÄhØ   VÇF     ÇF$   ÆF è&
+ ƒÄ€ t“^[_]Â ÿèd-ÌÌUW‹|$‹é€ uuS‹\$Vÿw‹ÍSèáÿÿÿ‹÷‹?N(èe’ ‹N$ƒùr(‹FAù   r‹PüƒÁ#+ÂƒÀüƒøw9‹ÂQPè¶	 ƒÄhÀ   VÇF     ÇF$   ÆF è–	 ƒÄ€ t“^[_]Â ÿèd-ÌÌjPÿt$ès	 ƒÄÃÌhˆ   ÿt$è`	 ƒÄÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌhØ   ÿt$è@	 ƒÄÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌhÀ   ÿt$è 	 ƒÄÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌV‹t$Nèco jPVèù ƒÄ^ÃÌÌÌÌÌÌV‹t$Nèón hˆ   VèÖ ƒÄ^ÃÌÌÌV‹t$N(èSƒ ‹N$ƒùr(‹FAù   r‹PüƒÁ#+ÂƒÀüƒøw.‹ÂQPè” ƒÄhØ   VÇF     ÇF$   ÆF èt ƒÄ^Ãÿèd-ÌÌÌÌÌÌÌÌÌÌÌV‹t$N(èÓ ‹N$ƒùr(‹FAù   r‹PüƒÁ#+ÂƒÀüƒøw.‹ÂQPè$ ƒÄhÀ   VÇF     ÇF$   ÆF è ƒÄ^Ãÿèd-ÌÌÌÌÌÌÌÌÌÌÌiD$ˆ   ƒÊÿ|$áááGÂÃÌÌÌÌÌÌÌÌÌ‹L$ƒÊÿIÁàùUUUGÂÃÌÌÌÌÌÌÌÌÌiD$Ø   ƒÊÿ|$Kh/GÂÃÌÌÌÌÌÌÌÌÌ‹D$ÃÌÌÌÌÌÌÌÌÌÌÌS‹V‹s€~ uCUW‹|$‹o‹×ƒır‹ƒ~$Nr‹NÿwRÿ84 \(frames IOFindBSDRoot, bsd\_init, kernel\_bootstrap\_thread\); no reset](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
   Command: <code>fastboot boot of image p1-pmgr (SHA-256 cba346b63087500c): sheng-pmgr=2 without the touch probe</code>. Revision: `484a6508b6b37c780500a9742f2e2b4cee3cd4a7`.
 
 ## é•œåƒç»„è£… {#packaging}
@@ -773,8 +577,4 @@ Xiaomi 13 \(fuxi\). Board files from the UniXNU device template, the FTM5 touch 
 - `device`: [Failed to mount root device: the tap came before the HID start settled, and the root wait ran out before another](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
   Command: <code>fastboot boot of image h1-hid (SHA-256 fcc0fd7fc4d10f8f): sheng-smp=1 armcpu-spi-ipi=1 armcpu-self-ipi=1 fuxi-touch=4 fuxi-touch-hid=1 fuxi-touch-panic=2</code>. Revision: `22579b483fd9f982aef8883f14932208a7953700`.
 - `device`: [SYS root apfs /dev/disk1s1 1:launchd 3:restored\_externa 4:mount\_tmpfs n3: the restore ramdisk's user space runs](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-02-first-boot.md)
-  Command: <code>fastboot boot of image r3-ramblock (SHA-256 cd5a110268c79ce7): fuxi-touch=4 fuxi-touch-panic=2 rd=md0-ramblock, packed restore ramdisk, restore trust cache, root_match_volume_uuid 9071148B-B025-402D-AD7A-48464D8B5FFF</code>. Revision: `11db5c00e84246681b9c9c06582d4eb31fb6ae26`.
-- `device`: [Panic screen photograph transcribed in evidence/2026-11-13-first-boot.md: the full report \(four FTS rows, two SMP rows, HID row, SYS row, frames, page counters\) drawn below the green and blue bands, over the magenta band](https://github.com/XRC111/unixnu-fuxi/blob/e0ea9a2c24610d1cc7b4168cccc4b8f3d62f8f1a/evidence/2026-11-13-first-boot.md)
-  Command: <code>fastboot boot of the run 43220330720 image (SHA-256 f4813a48...) on the second unit (8 GiB, HyperOS 4.0.0.12)</code>. Revision: `ed31173e88e730e37e93aa8ec30f59f3602d7e76`.
-
-</div>
+  Command: <code>fastboot boot of image r3-ramblock (SHA-256 cd5a110268c79ce7): fuxi-touch=4 fuxi-touch-panic=2 rd=md0-ramblock, packed restore ramdisk, restore trust caˆL$*ÁèˆD$-‹ÂÁèÁêˆ\$+»   ˆD$.ˆT$/‹F8UW‹~<…ÿuƒøÿrP‹n8‹È·ÓˆD,‹Ç¬ÁˆL-‹Í¬Á¬ÅˆL.‹Ï‹ÅˆL0ˆD/‹ÁÁèˆD1‹ÁÁèÁéƒÃ‰l$ˆD2ˆL3‹~L‹FH…ÿuƒøÿrP‹nH‹È·ÓˆD,‹Ç¬ÁˆL-‹Í¬Á¬ÅˆL.‹Ï‹ÅˆL0ˆD/‹ÁÁèˆD1‹ÁÁèÁéƒÃ‰l$ˆD2ˆL3CüÇD$$    ·ÀL$ˆD$.ÁèˆD$/·ÃPD$0ÇD$,   PÆD$ èTïÙÿD$P€   è$NÛÿ‹T$(_]ƒúr/‹L$B‹Áú   r‹IüƒÂ#+ÁƒÀüƒøvÿèd-RQèëÅ ƒÄˆ^Áëˆ^[‹L$<^3ÌèôÅ ƒÄ<Ãƒì0¡ ØB3Ä‰D$,SV‹ñfÇD$  jfÇD$& ÇD$    ‹–   ‹Ê‹”   ‹Ã¬ÁˆT$(ˆL$)‹Ê¬Áˆ\$,¬ÂˆL$*ÁèˆD$-‹ÃÁèˆD$.ÁëˆT$+‹–ˆ   ‹Êˆ\$/‹Œ   ‹Ã¬ÁˆT$0ˆL$1‹Ê¬Áˆ\$4¬ÂˆL$2L$ÁèˆD$5‹ÃÁèˆD$6D$$ÁëPÆF-ÇFÿÿÿÿˆT$7ˆ\$;ÇFÿÿÿÿÇD$$   ÆD$ èîÙÿD$PNhèÚLÛÿ‹T$ƒúr/‹L$B‹Áú   r‹IüƒÂ#+ÁƒÀüƒøvÿèd-RQè£

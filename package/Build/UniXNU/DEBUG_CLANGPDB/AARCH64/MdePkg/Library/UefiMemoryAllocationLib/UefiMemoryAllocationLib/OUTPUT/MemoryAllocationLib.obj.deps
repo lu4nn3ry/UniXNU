@@ -1,0 +1,33 @@
+/home/luan/unixnu/UniXNU/package/Build/UniXNU/DEBUG_CLANGPDB/AARCH64/MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib/OUTPUT/MemoryAllocationLib.obj:   /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/UefiMemoryAllocationLib/MemoryAllocationLib.c \
+  /home/luan/unixnu/UniXNU/package/Build/UniXNU/DEBUG_CLANGPDB/AARCH64/MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib/DEBUG/AutoGen.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Uefi.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Uefi/UefiBaseType.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Base.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/AArch64/ProcessorBind.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Uefi/UefiSpec.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Uefi/UefiMultiPhase.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Guid/WinCertificate.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Protocol/DevicePath.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Guid/PcAnsi.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Bluetooth.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Acpi60.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Acpi51.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Acpi50.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Acpi40.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Acpi30.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Acpi20.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/Acpi10.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/IndustryStandard/AcpiAml.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Protocol/SimpleTextIn.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Protocol/SimpleTextInEx.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Protocol/SimpleTextOut.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Uefi/UefiPxe.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Uefi/UefiGpt.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Uefi/UefiInternalFormRepresentation.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Guid/HiiFormMapMethodGuid.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Library/MemoryAllocationLib.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Library/UefiBootServicesTableLib.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Library/BaseMemoryLib.h \
+  /home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Include/Library/DebugLib.h
+
+# Updated 

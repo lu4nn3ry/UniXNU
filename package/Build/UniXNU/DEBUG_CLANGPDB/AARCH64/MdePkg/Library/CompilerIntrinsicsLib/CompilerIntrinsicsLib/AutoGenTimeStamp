@@ -1,0 +1,10 @@
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/AArch64/Atomics.S
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/AArch64/ashlti3.S
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/memset.c
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/memset_ms.c
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/memcpy_ms.c
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/memcpy.c
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/CompilerIntrinsicsLib.inf
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/memcmp_ms.c
+/home/luan/unixnu/UniXNU/package/Build/UniXNU/DEBUG_CLANGPDB/AARCH64/MdePkg/Library/CompilerIntrinsicsLib/CompilerIntrinsicsLib/DEBUG/AutoGen.h
+/home/luan/unixnu/UniXNU/out/feeds/mu_basecore-8f10084c/MdePkg/Library/CompilerIntrinsicsLib/memmove_ms.c

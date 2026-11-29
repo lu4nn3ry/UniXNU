@@ -408,326 +408,757 @@ Xiaomi Pad 6S Pro 12.4 uses shared SM8550 support and board-owned storage, input
 - `host`: [Host replays cover adjacent-key taps, bottom-edge tip-down coordinates and four- and five-finger pinches with stable IDs.](https://github.com/UniXNU/ShengNovatekTouch/blob/3b44b1b7603eaadae942ea44ddc51bdcc48ad060/Test/touch-core.c)
   Command: <code>python3 scripts/check-touch-host.py</code>. Revision: `3b44b1b7603eaadae942ea44ddc51bdcc48ad060`.
 - `source`: [Implementation and configuration described in this section](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/package/TouchBoard.h)
-- `host`: [Source-interface compile audit with uncommitted workspace changes; source and object hashes are recorded. Link/runtime/edge qualification remain false. Historical device results in this area apply to iOS 17.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados26-source-drivers.json)
-  Command: <code>cd ../UniXNU &amp;&amp; python3 scripts/build-sheng-source-drivers.py --tree out/sheng/ipados-26.5.2-23F84/sheng_ipados26/tree --device ../UniXNU-sheng --storage-source out/driver-sources/IOStorageFamily --hid-source out/driver-sources/IOHIDFamily --with-storage-family</code>. Revision: `2ab05c11ae80e8b59dac2d312f627e78cacc0fca`.
-- `device`: [Boot 532856a9 retained 6,195 HID report timestamps. The median interval between reports was 8.334 ms.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/package/TouchProbe.cpp)
-  Command: <code>fastboot boot sch1.img</code>. Revision: `8fcf9a4e0f3c5a23a820f85fd25189e2c7e83f87`.
-- `device`: [Five fingers retained distinct IDs through a 250 ms pause. All 57 rapid typing contacts released. Both App Switcher gestures failed and rapid taps sometimes selected alternate characters.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-touch-frame-gaps.md)
-  Command: <code>fastboot boot sch2.img</code>. Revision: `8ec842f38c21ef1d73e12000fae16df7442e0c73`.
-
-## GPU {#gpu}
-
-`implemented`
-
-ç»„ä»¶: `Adreno740`, `AdrenoMetal`, `AirNir`, `Sm8550Platform`, `AdrenoPM4`, `AdrenoFirmware`, `ArmSmmu4K`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- A740 GPU/GMU registers, GPU SMMU streams 0/1 and GMU stream 5, signed ZAP firmware and board power votes.
-- Turnip, metal2vulkan, AIR translation and the selected OS GPU/Metal ABI.
-
-### é…ç½®
-
-- Select Adreno740, AdrenoMetal and AirNir; shared SM8550 operations arrive through component dependencies.
-- Board scripts combine shared GMU code with package/ShengGmuVotes.c.
-- sheng-gpu-preempt defaults to 2: requested high priorities use ring 0, normal/low work uses ring 1. Mode 1 sends only low/background to ring 1; mode 0 selects one ring.
-
-### æ“ä½œæ­¥éª¤
-
-- Qualify power, firmware, SMMU and GMU startup before command submission.
-- Check memory mapping, command completion and a known rendered image before staging the Metal plugin.
-
-### å¼€å‘ç»éªŒ
-
-- Each ring restores its executed page-table snapshot, saves GMEM and runs the SRAM postamble. GMU keepalive covers restore-register writes through the incoming WPTR update; board writes retry AHB-fence drops.
-- The shared process queue keeps FIFO across priority changes. Current live Metal requests determine priority, with task GPU role selecting foreground or background.
-- All AdrenoMetal clients use one sample by default; NATIVE\_METAL\_SINGLE\_SAMPLE=0 preserves a process's requested sample counts. The frontend implements heap aliasing, swizzles, mip/slice copies, function constants and callbacks, specialized link names, backing-allocation statistics, queue capacity and full viewport/scissor arrays.
-- Writable same-user caches cover frontend, runtime and Turnip IR3 artifacts; restricted clients use private caches. Normal builds enable Mesa disk caching and apply the recorded vendor patches.
-- The optional sheng-wallpaper-freeze=1 mode retains a Poster renderer's first completed large IOSurface draw and parks later runtime commits. PosterBoard and compositor clients keep running. Event 60 identifies the completion boundary and parked commands.
-- The current sheng iPadOS 27 image boots and accepts touch interaction, and shader priming covers 280 of 280 selected libraries. Foreground and room-worker 64 MiB allocations still overlap. Focused latency capture retains full-width runtime memory phases, command and pass timings, paired callbacks and allocation roles. GPU pixel collection and per-frame content scans are disabled.
-- The kernel GPU ring keeps submission, retirement, display arrival, fence, latch, build identity and the render server's render, encode and completion thread identities; client processes forward nothing else. The decoders read only these records and write touch-window subsets.
-- check-gpu-trace.py checks that Turnip's GMEM swap trace \(passes, transfers, attachments\) leaves only the render server, and the kernel store keeps events 36, 37 and 44.
-
-### å®Œæˆæ¡ä»¶
-
-- GPU submissions complete, mapping/fence handling is correct, a known image renders, and the selected Metal client presents it.
-
-### å½“å‰èŒƒå›´
-
-- A740 coverage depends on the selected firmware and OS ABI; board qualification requires its own memory and power evidence.
-
-### ä¸‹ä¸€æ­¥
-
-- Qualify concurrent Metal clients, repeated preemption, rendered pixels and frame pacing on sheng with iPadOS 27.
-
-### è¯æ®
-
-- `host`: [Address/undefined-behavior checks pass for ring packets, preemption power sequencing, per-ring tables, queue FIFO, fence-history rollover and CPU-table fallback. Kernel, board, Turnip and Metal bridge builds target arm64e iPadOS 27. Hardware qualification of these changes is pending.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-gpu.md)
-  Command: <code>python3 scripts/check-native-adreno-scheduling.py</code>. Revision: `509bd695c4f58dab8d2d005d1b92f5ba85312595`.
-- `device`: [iPadOS 27 build 24A446, capture 532856a9, panicked while idle on the home screen. The interrupted stack reached lck\_mtx\_unlock\_contended from native\_adreno\_preempt\_irq via gpuIrq. The board now queues preemption completion on a serialized thread call.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/package/GpuPowerProbe.cpp)
-  Command: <code>fastboot boot sch1.img</code>. Revision: `8fcf9a4e0f3c5a23a820f85fd25189e2c7e83f87`.
-- `device`: [Boot 5cfa7b18a recorded a responsive desktop through 360 s with deferred CP preemption and cross-core stack sampling disabled.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-touch-frame-gaps.md)
-  Command: <code>fastboot boot sch2.img</code>. Revision: `8ec842f38c21ef1d73e12000fae16df7442e0c73`.
-
-## bluetooth {#bluetooth}
-
-`device-verified`
-
-ç»„ä»¶: `QcaBluetooth`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- WCN7850 firmware and NVM pinned by firmware/bluetooth/manifest.json.
-- Linux reference https://github.com/ianchb/sm8550-mainline at 1fb56e66091e71160d7c7f8e13b065d5b6ab8b8c and https://github.com/ianchb/debian-sheng.
-- Original iPadOS 27 build 24A446 bluetoothd and BlueTool for native ABI adaptation.
-
-### é…ç½®
-
-- UART14 is QUP2 SE6 at 0x898000, GIC INTID 493, wrapper 0x8c0000 and apps-SMMU stream 0x423; CTS/RTS/TX/RX use GPIO 76/77/78/79 and BT\_EN uses GPIO 81.
-- The board's 3.2 Mbaud operating rate uses a 51.2 MHz serial source and 16x oversampling.
-- package/BluetoothFirmware.h and stage-bluetooth-firmware.py share firmware/qca under the Data addon.
-- sheng-bluetooth=1 starts the bound UART14 worker after Data addon installation; log-bluetooth=1 enables initialization messages. The drivers/QcaBluetooth submodule or an explicit --local-module checkout supplies kernel and runtime sources.
-
-### æ“ä½œæ­¥éª¤
-
-- Stage firmware with scripts/stage-bluetooth-firmware.py OUTPUT --source FIRMWARE\_QCA\_DIRECTORY.
-- Run scripts/check-wcn-power.py and scripts/check-bluetooth-board.py ASSEMBLED\_TREE after changing shared power.
-- Build the protocol, GENI DMA and Skywalk sources with the selected arm64e kernel command, then package BlueTool and the native controller adapter.
-- Boot the integrated image with log-bluetooth=1, then check pairing, reconnection, audio, sleep and recovery.
-
-### å¼€å‘ç»éªŒ
-
-- On iPadOS 27.0.1 \(24A446\) the device pairs AirPods Pro, reconnects after reboot without pairing again, toggles power, plays A2DP at normal volume and quality, and shows noise control and battery. Music over Bluetooth during 2.4 and 5 GHz speed tests stays normal.
-- WcnPower records independent WLAN and Bluetooth ownership of the six shared supplies; the last owner releases them. Bluetooth-only startup omits the PCIe NoC vote. Wi-Fi startup uses this ownership interface.
-- The firmware VFS reader waits for Data addon installation, accepts controller firmware names, bounds file size and rejects short reads.
-- The protocol core uses the byte-identical Linux btqca.c initialization through namespaced host services. H4 backpressure retains input, and IBS control bytes enter only between TX packets.
-- The GENI engine provides bounded DMA buffers, deferred IRQ work, wire drain checks, quiesce/resume and error reporting. UART.SK and BlueTool sources compile for the 27 target.
-- BluetoothProbe binds UART14 clocks, 32 KiB of DMA buffers through the firmware-managed bypass bank, IRQ 493 and GPIO79 wake. The 64-bit physical DMA addresses use the same shared mapping planner as touch and audio; Bluetooth uses no private page tables. Shared configuration locks preserve touch and audio resources; GIC routes dispatch directly to registered handlers. Hardware faults abort command waiters immediately.
-- The version-locked 27 adapter selects type zero, clears vendor hooks, preserves generic callbacks and skips the empty H4 pre-stop hook. Real HCI reports supply eleven capabilities, including coded and 2M PHY; an asynchronous 0x203b query supplies up to six native advertising sets. Model, cache, lower flags and broadcaster mode agree.
-- The board publishes a bluetooth IOService before userland starts, with H4 encoding, 3.2 Mbaud and a private stable MAC. Public addresses use network order and convert to Linux bdaddr\_t at initialization. The runtime signs three arm64e binaries, preserves bluetoothd entitlements and uses read-only system-path overlays; BlueTool runs as root with transactions enabled.
-- The kernel archive and runtime builder accept the same resolved QcaBluetooth checkout. UART clock-restore failures end the transport, preserve the hardware error and stop command waits and wake retries. The board startup entry uses C linkage to match the late platform probe. The archive record hashes the Bluetooth board, core, shim and SoC inputs before kernel linkage.
-- Controller shutdown and faults clear the UART.SK queues, wake both rings and return the controller error from sync callbacks before data movement. In-flight notifications retain both rings until disconnect can release them.
-- BlueTool starts the controller by reading kern.qbt\_power\_on because its sandbox denies sysctl writes; connecting to UART.SK also starts a stopped controller. Closing state belongs to the nexus that owns the session, so a channel torn down after its control socket closed cannot block the next connection.
-- Extended scanning uses 0x2041 and 0x2042, because the controller rejects legacy scan commands once extended advertising commands have been used. Apple's scan extension stays off because it has no type zero backend.
-- A random address \(0x2005\) is queued before a scan can be enabled, and starting an advertising set always sends its address \(0x2035\). When no resolvable address can be generated, the refresh uses a non-resolvable address and completes, so the daemon does not restart on the busy flag.
-- Pairing keys need the keychain, which needs AppleKeyStoreState software key wrapping. The board returns /chosen/unique-chip-id through native\_aks\_device\_id.
-
-### å®Œæˆæ¡ä»¶
-
-- The integrated kernel and payload boot with independent Bluetooth power and live UART DMA/IRQ.
-- The native stack scans, pairs, reconnects, stores keys, supports BLE and plays Bluetooth audio.
-- Idle power, audio continuity, recovery and Wi-Fi coexistence have device measurements tied to the image revision.
-
-### å½“å‰èŒƒå›´
-
-- Calls and microphone \(HFP/SCO\), sleep and wake, idle power and recovery are not tested.
-- The kern.qbt\_\* sysctl names compile but have not run on the device; the device results use the earlier names. A build that resolves the driver from the submodule has not been run.
-- Features that need Apple vendor commands are unavailable. Non-connectable advertising uses a non-resolvable address because the secondary IRK is zero.
-
-### ä¸‹ä¸€æ­¥
-
-- Boot an image built from the submodule to confirm the kern.qbt\_\* sysctls, then test calls and microphone, sleep and wake, idle power and recovery.
-
-### è¯æ®
-
-- `host`: [Production ownership code passes ASan/UBSan for both startup orders, idempotent votes, independent release, Bluetooth-only PCIe exclusion and failed transitions. The power operations are simulated.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/check-wcn-power.py)
-  Command: <code>python3 scripts/check-wcn-power.py</code>. Revision: `bea420e4520654670b95549fb4d3ecb6511ae8e1`.
-- `host`: [WifiProbe, BluetoothProbe, ArmCpu, touch, audio and boot-log sources compile using the selected iPadOS 27 arm64e kernel commands. The Bluetooth builder compiles eight protocol and SM8550 objects.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/check-bluetooth-board.py)
-  Command: <code>python3 scripts/check-bluetooth-board.py ASSEMBLED_TREE --extra-source ../UniXNU/drivers/ArmCpu/ArmCpu.cpp --extra-source package/TouchProbe.cpp --extra-source package/AudioProbe.cpp --extra-source package/BootLog.c</code>. Revision: `d846103b491c082ebf3f7928e5d8de12f7f1c343`.
-- `source`: [Data firmware prefix shared by the VFS reader and staging tool; firmware/bluetooth/manifest.json pins both WCN7850 firmware inputs.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/package/BluetoothFirmware.h)
-- `host`: [ASan/UBSan register models pass exact rate ratios, DFS handoff, native DMA page translation, ASID conflicts, bounded timeouts and preserved storage/touch routes.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/check-bluetooth-platform.py)
-  Command: <code>python3 scripts/check-bluetooth-platform.py</code>. Revision: `d846103b491c082ebf3f7928e5d8de12f7f1c343`.
-- `host`: [Production GIC/GCC code passes ASan/UBSan for shared level IRQs, edge/exclusive checks, direct dispatch, masking, concurrent registration and shared clock lifetime.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/check-bluetooth-shared.py)
-  Command: <code>python3 scripts/check-bluetooth-shared.py</code>. Revision: `d846103b491c082ebf3f7928e5d8de12f7f1c343`.
-- `host`: [The QcaBluetooth native adapter passes 144 AArch64 instruction cases at two ASLR slides and 58 ASan/UBSan HCI/policy cases. The arm64e library builds and passes signature verification. PAC operations are modeled without device keys; runtime installation and device checks are pending.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-bluetooth-native.md)
-  Command: <code>cd drivers/QcaBluetooth &amp;&amp; out/native-venv/bin/python tools/test-native.py ORIGINAL_BLUETOOTHD &amp;&amp; python3 tools/test-type0.py ORIGINAL_BLUETOOTHD</code>. Revision: `97f48bf20bd47f233681668d50e5f5638e72384b`.
-- `host`: [The combined runtime verifies 45 files, three signed arm64e Bluetooth binaries, 716 launchd jobs, preserved native entitlements, 12 unchanged input trust modules and the original Data seed. Host libxpc accepts the cache. Bluetooth UART properties encode as little-endian values; platform sources and the executable/library mount patch compile for the target. Protocol simulation covers the Linux address conversion. Device execution and a complete image rebuild are pending.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-bluetooth-native.md)
-  Command: <code>python3 scripts/check-bluetooth-runtime.py --runtime RUNTIME --os-root ORIGINAL_OS --seed-record ORIGINAL_RUNTIME_INPUTS</code>. Revision: `1258c87da0cdbb0a25f59b030cd48997c2793548`.
-- `host`: [The complete kernel and fileset link; the 176 MiB FAT payload and temporary boot image build. Actual payload extraction verifies nine Bluetooth exports, six packed files, runtime/trust hashes, H4/3.2 Mbaud ADT, preserved Data seed and no automatic reset. Device operation is pending.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-bluetooth-native.md)
-  Command: <code>python3 drivers/QcaBluetooth/out/recovery-image/resume.py; python3 drivers/QcaBluetooth/out/recovery-image/verify-payload.py</code>. Revision: `b2c0146caafe7d23d57479ed401c7f4790e6c154`.
-- `device`: [Device log untagged-55f92f8343 records successful cache and Bluetooth overlays, an AMFI cache-hash query, PID 1 No service cache and Bluetooth DMA allocation ENOSPC before UART startup. The log writer reports zero write errors; device Bluetooth operation is not verified.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-bluetooth-startup.md)
-  Command: <code>fastboot boot UniXNU/out/sheng/inputs/sheng-linux-log.img; python3 UniXNU-sheng/scripts/read-sheng-log.py --wait 50 --out CAPTURE</code>. Revision: `8f2af527c7204b07535b9e015a53c05d8029c0ee`.
-- `device`: [AirPods Pro pair, reconnect after reboot and play A2DP at normal volume and quality; noise control and battery work; one bluetoothd process for the whole run with no panic and no UART errors. The images predate the kern.qbt\_\* rename and the board and driver were local checkouts.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/read-sheng-log.py)
-  Command: <code>fastboot boot boot.img (sheng-bluetooth=1 log-bluetooth=2); pair and play AirPods Pro; python3 scripts/read-sheng-log.py --wait 240</code>. Revision: `cc895db196751e155831d58e23a6e33984360367`.
-
-## ç½‘ç»œ {#network}
-
-`implemented`
-
-ç»„ä»¶: `Ath12kWifi`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- WCN7850 PCIe endpoint, MSI routing, DMA callbacks and hash-pinned amss.bin, m3.bin and board-2.bin.
-
-### é…ç½®
-
-- sheng-wifi=5 selects the mainline cfg80211/mac80211/ath12k runtime; wpa\_supplicant 2.12 owns userspace authentication.
-- WifiProbe supplies power/PCIe/MSI and the 128 MiB DMA window; WifiNet exposes en0/Apple80211. The DTS exports /arm-io/wlan for wifid.
-- The signed service runs at /usr/libexec/unixnu-wpa\_supplicant. package/WifiFirmware.h defines the shared loader/packer directory /private/var/ngpu/firmware/ath12k/WCN7850/hw2.0/.
-
-### æ“ä½œæ­¥éª¤
-
-- Run host checks affected by source changes, build the kernel/payload/boot image and verify packed inputs.
-- Check scanning, association, DHCP, traffic, cancellation and signal display on the device; measure throughput, jitter and heat.
-
-### å¼€å‘ç»éªŒ
-
-- Device verification covers Wi-Fi toggling, SSID scanning, WPA2 association, DHCP, traffic and join-result delivery.
-- Accepted joins complete after port authorization, cancel once and time out after 30 seconds. Association and cached peer RSSI supply signal updates.
-- TX/RX use direct copies, shared DMA storage, bounded reuse and batching; mac80211 supplies aggregation, reordering, FQ and AQL.
-- Data firmware reads wait for addon installation. Packaging validates file hashes, service/cache signatures, stock jobs, trust modules and the preserved Data seed.
-- The shared runtime cache retains the native Wi-Fi jobs and adds the supplicant alongside the Bluetooth service configuration; the original Data seed and existing trust modules are preserved.
-
-### å®Œæˆæ¡ä»¶
-
-- Scanning, association, address configuration and sustained bidirectional traffic pass with the selected firmware.
-
-### å½“å‰èŒƒå›´
-
-- Current-image device checks pending: cancellation/timeout completion, runtime signal display, Data firmware startup, throughput, jitter and heat.
-
-### ä¸‹ä¸€æ­¥
-
-- Complete the pending device checks and tune packet processing, scheduling and power from the measured results.
-
-### è¯æ®
-
-- `host`: [ASan/UBSan fixtures pass with simulated radio operations; the lifecycle releases 287 tracked allocations. Production audit: 125 objects, 13 XNU imports, zero missing imports and zero duplicate definitions. Kernel, payload and packed-image checks pass.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-wifi-mainline-migration.md)
-  Command: <code>python3 scripts/check-wifi-association.py</code>. Revision: `fa9af675a5c56e27e1aaf0693c77939a4641a3ef`.
-- `device`: [Wi-Fi toggling, SSID scanning, WPA2 association, DHCP, traffic and join-result delivery are verified. The current image has been accepted for temporary boot.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/reports/ipados27-wifi-association.md)
-  Command: <code>fastboot boot build/wifi-mainline/fix9/boot.img</code>. Revision: `fa9af675a5c56e27e1aaf0693c77939a4641a3ef`.
-- `source`: [The launchd cache fixture checks that the Wi-Fi job and other stock jobs retain their settings when the icon service environment is applied.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/check-wifi-launchd.py)
-
-## éŸ³é¢‘ {#audio}
-
-`implemented`
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- ADSP firmware from modem\_a, SMEM, SMP2P, GLINK, the GPR channel adsp\_apps.
-- Speakers: six CS35L43 amplifiers on QUP1 SE5 and QUP2 SE0 \(I2C 0x40 to 0x42\), shared reset gpio90, secondary MI2S \(gpio121 to 124\).
-- Microphones: WCD938x codec on the TX SoundWire master \(0x6d30000\), reset gpio108, supply ldob15; TX and VA macros.
-
-### é…ç½®
-
-- sheng-audio takes bits \(sheng-adsp=2 is required\): any nonzero value serves the audio service, 2 plays a 1.5 s 750 Hz test tone at boot, 4 brings up the microphone path and reads two seconds of capture, 8 runs the lock sound test.
-- sheng-audio-pa moves the DSP period buffer \(default 0xd0000000\); sheng-audio-tone-ms and sheng-audio-atten set the tone.
-- The payload addon carries hal/ShengAudio.driver under audio/; patches/xnu/zzyd-sheng-audio-addon-mount.patch mounts it over /System/Library/Audio/Plug-Ins/HAL. Its CDHash joins the owner trust cache.
-
-### æ“ä½œæ­¥éª¤
-
-- Read the \[audio\], \[amps\], \[audio-glink\], \[audio-buffer\], \[mic\], \[mic regs\] and \[mic capture\] log lines with scripts/read-sheng-log.py.
-- Read \[audio-props\], \[audio-service\], \[audio-io\], \[audio-thread\], \[audio-clock\], \[audio-requests\] and \[audio-sync\] for the iOS path: the plug-in's volume and peak, late and silent periods, write-ahead and read-behind, IO cycle intervals, clock skew, the audio server's IO thread scheduling and host clock, and the plug-in's last start and stop requests.
-- Run scripts/check-audioreach-host.py, scripts/check-cs35l43-host.py and scripts/check-geni-i2c-host.py after changing the codecs.
-
-### å¼€å‘ç»éªŒ
-
-- The ADSP image loads in place from the split adsp and adsp\_dtb files in /image of the modem\_a FAT volume.
-- The DSP offers 24 intents of 128 bytes on adsp\_apps and grants a 4 KiB one on request; the GLINK remote intent table keeps it.
-- The amplifiers play ASP RX1 directly \(DSP bypassed, no amplifier firmware\): top three slot 0, bottom three slot 1, gain 18 dB, 16-bit I2S at 48 kHz from the SoC as clock master.
-- The DSP takes buffers as a 32-bit address with the stream index \(0x1001 &amp; 0xf\) in the upper word. The period buffer is low DRAM outside the kernel's window, mapped write-combined; the audio streams stay in SMMU pass-through.
-- Programming a translating SMMU context for the audio streams resets the board; the hypervisor keeps those context banks.
-- PRM commands go from the PRM port \(2\) and use PRM clock ids: the TX core clock is 0x30c. The macro and digital codec votes make the LPASS registers accessible.
-- The VA macro gates the TX SoundWire master's clock on SM8550; with its gate and the TX macro's on, the link comes up and the codec enumerates as device 1.
-- The primary microphone is AMIC3 on micbias 3 into ADC2, codec data port 1 channel 2, master port 2, TX decimator 0 from SWR\_MIC1 and codec DMA TX3, mono 48 kHz.
-- iOS sees the plug-in device only with the Thunderbolt transport type: VirtualAudio makes it a driver device with one output and one input port. Built-in devices need Apple port descriptions, and a USB device needs a location the audio server does not take from a plug-in.
-- The plug-in and the service share one timeline anchored at boot on the 19.2 MHz host timer \(400 ticks per frame, computed in 128-bit\). Playback and capture rings hold 65536 frames; the service takes 480-frame periods and keeps four in flight.
-- The DSP answers a playback buffer once it has copied it, so the steady lead is measured per run \(about 1600 to 2000 frames\) and the published lead is at least 300 ms.
-- Capture answers carry a byte count and an offset; only those bytes are taken, and a short period is normal.
-- CoreAudio takes the host clock to be 24 MHz \(one constant behind AudioGetHostClockFrequency\). The plug-in finds that constant and the service sets it to 19.2 MHz on its shared page; without it the audio server's IO cycles ran 25 percent long and playback and recording stuttered.
-- The zero time stamps start at the frame IO starts on, every 65536 frames, with the raw clock algorithm. A period under the safety offset stops the audio server's IO.
-- The audio server's IO thread runs with a time constraint \(priority 97, period 409600 ticks, computation 204800\).
-- The audio server is arm64e on iPadOS 27: dlsym signs the pointer it returns, so the plug-in strips the signature to read the two instructions behind AudioGetHostClockFrequency and calls through the signed pointer. The VirtualAudio image-added rebind is built for arm64 only, because the slot pointers there are authenticated with their slot address and a plain rebind faults.
-- The audio overlay hides the system HAL plug-in directory from audiomxd. board.toml audio\_system\_plugins lists BTAudioHALPlugin.driver, and the runtime builder copies its unchanged bundle from the OS image. Other system plug-ins stay hidden.
-- Audio takes AppsSmmuLock and uses sm8550\_gcc\_update32 for its GCC clock vote when present, so the vote and shared SMMU setup do not race Bluetooth and touch.
-
-### å®Œæˆæ¡ä»¶
-
-- Each declared route carries the selected audio format through playback or capture and handles start/stop correctly.
-
-### å½“å‰èŒƒå›´
-
-- Playback sounds harsh in places; no speaker equalization or protection runs.
-
-### ä¸‹ä¸€æ­¥
-
-- Qualify iOS playback and capture across apps and routes, then add speaker equalization and protection.
-
-### è¯æ®
-
-- `source`: [Implementation and configuration described in this section](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/package/AudioProbe.cpp)
-- `host`: [PASS audioreach: 182 checks; PASS cs35l43: 225 checks; PASS GENI I2C: 2169 checks](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/check-audioreach-host.py)
-  Command: <code>python3 scripts/check-audioreach-host.py; python3 scripts/check-cs35l43-host.py; python3 scripts/check-geni-i2c-host.py</code>. Revision: `9e9971883be72b2fd76b8fb552367a9e4940aa63`.
-- `device`: [Speaker test tone: DSP mapped the buffer, 155 periods sent and 151 returned, all six amplifiers PLL-locked with no error interrupts. WCD938x enumerated \(manufacturer 0x0217, part 0x010d\). Capture: 200 of 200 periods returned, 191328 bytes, 97 percent non-zero samples, peak 128 in a quiet room.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/read-sheng-log.py)
-  Command: <code>fastboot boot boot.img (sheng-adsp=2 sheng-audio=6); python3 scripts/read-sheng-log.py --wait 240</code>. Revision: `9e2e6de1e63d9493e841d51c6b41108e75c7d537`.
-- `device`: [Playback and recording smooth from the start. Host clock set to 19200000 Hz, IO thread period 409600 ticks. 4822 of 4843 IO cycles 15 to 25 ms apart. Write-ahead 16501 to 19638 frames, skew -474 to 1 frames, 0 late periods.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/read-sheng-log.py)
-  Command: <code>fastboot boot boot.img (sheng-adsp=2 sheng-audio=14); play music and record in Voice Memos; python3 scripts/read-sheng-log.py --wait 240</code>. Revision: `dea464ef093349dd746582691b0eaa3807fe1441`.
-
-## ç”µæº {#power}
-
-`implemented`
-
-ç»„ä»¶: `AppleKeyStoreState`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- Board PMGR integration, clocks/regulators and per-peripheral power requirements.
-- ADSP battery manager: PMIC GLINK owner 32778 on PMIC\_RTR\_ADSP\_APPS; board properties use opcode 0x50; fuel gauges 0x8a/0x8b and 0xa6/0xa7.
-
-### é…ç½®
-
-- CONFIG\_XNU\_SHENG\_PMGR=y; sheng-pmgr=2 selects the board integration.
-- AppleKeyStoreState is selected with the OS event integration.
-- sheng-adsp=2 publishes the battery as an IOPMPowerSource; sheng-battery=0 leaves it off.
-- sheng-usb-sdp-ma sets the input limit on a standard computer port \(default 900; 0 keeps the firmware limit\).
-- sheng-cpufreq=4 scales the CPU domains with load \(sheng-cpufreq-min sets a floor in MHz\); sheng-cpufreq=3 fixes the highest non-turbo level.
-- sheng-gpu-dcvs=1 scales the GPU clock with its busy time \(sheng-gpu-dcvs-min sets the floor level, default 3\); sheng-gpu-perf fixes a level instead.
-
-### æ“ä½œæ­¥éª¤
-
-- Document each clock, regulator and firmware-owned state before enabling power transitions.
-- Check battery units and update behavior separately from suspend/resume and peripheral power.
-- Read the \[battery\], \[battery-raw\] and \[charger\] log lines with scripts/read-sheng-log.py.
-
-### å¼€å‘ç»éªŒ
-
-- The ADSP firmware runs charging and PD/PPS negotiation without host requests.
-- Battery properties after 11 are shifted by one: charge current 12, temperature 13, charge counter 15, cycles 16, design 17, full 18, time to full 20, time to empty 21.
-- Charge is the sum of both fuel gauges' remaining over full capacity. Battery current is reported discharge-positive.
-- USB property 6 reads SDP on every port. Property 7 carries the adapter type \(6 PD, 8 PD PPS\).
-- A PPS adapter gets a 3 A input limit at about 8.7 V; the battery charges at the 2000 mA charge current with the charge pump off.
-- Both cells and the PD adapter read unauthenticated.
-- A Mac USB-C port negotiates PD 5 V with a 1.2 A input limit: about 1.1 A in, and the battery gains 0.25 to 0.4 A on the desktop.
-- Power policy belongs to the board even when controller operations are shared.
-- The GPU power probe hands the ring its register window without a GMU fence callback: only the GPU service checks fenced WPTR writes.
-- The CPU governor reads each CPU idle time through patches/xnu/zzye-sheng-cpu-idle.patch. Domain 0, the E cluster, scales with load like the other domains.
-- The GPU governor reads the GMU XO busy counter and votes over HFI with the level bandwidth.
-- A touch holds the P CPU domains and the GPU at their top level for sheng-cpufreq-boost-ms and sheng-gpu-dcvs-boost-ms \(1000\) after the last report. GPU submits in 2 of 4 windows keep every CPU domain at 60 percent of its top for 300 ms. A fence waiter sleeps up to sheng-gpu-pause-us \(1000\) and the fence interrupt wakes it.
-- The existing xnu-12377 migration uses kernel\_target.TRIPLE and DEPLOYMENT for platform-power binding assembly and the deployment audit instead of a fixed iOS 17 target. This compilation-target change does not provide new 23F84 power or charging device evidence.
-- GpuPowerProbe retries AHB-fenced context-switch writes for up to 2 ms while keepalive is held. The governor records accepted frequency votes and, with sheng-gpu-perf=1 and diagnostic export enabled, samples 19 A7XX BR counters approximately every 32 ms with selector, reset and preemption validity.
-- package/WcnPower.h keeps independent Wi-Fi and Bluetooth votes over the six shared WCN supplies; the last owner releases them. scripts/check-wcn-power.py covers both startup orders, independent release, repeated votes and failed transitions.
-
-### å®Œæˆæ¡ä»¶
-
-- Declared power controls and battery readings match observations; each claimed sleep/resume transition restores its dependent peripherals.
-
-### å½“å‰èŒƒå›´
-
-- Adapter details shown to iOS come from USB property 6, so every adapter reads as a computer port.
-- Charge current stays at 2 A without fuel gauge and adapter authentication.
-- A low-battery shutdown panics in vnode\_rele\_ext during unmount.
-- Per-peripheral controls and battery publication have separate coverage from system suspend.
-- The GPU governor changes level several times a second and spends most busy time at 680 MHz; its effect on frame times is not measured.
-
-### ä¸‹ä¸€æ­¥
-
-- Take adapter details from property 7.
-- Authenticate both fuel gauges, then qualify PPS charge pump charging; Xiaomi adapter authentication follows.
-
-### è¯æ®
-
-- `source`: [Implementation and configuration described in this section](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/package/ShengBattery.cpp)
+- `host`: [Source-interface compile audit with uncommitted workspace changes; source and object hashes are recorded. Link/runtime/edge qualification remain false. Histori6À@Œ’âv»}?‚[y•xdK'.%ÅH24MóS’¹m«dº0ã’!Kè>hëÈ¸©PĞ­ƒÚ´?…šG
+ŞT|o»ÑH^E ¡i·ï™ÙCë”ÚU\Ä%€"€àM{¿í\WÊà6„nøT”dòö—ŞâV) ´»’,’äVx°PûüâºF@Æ`ö˜$# ƒøŒ¨ĞU\.ã2>`1UCØ&Tê¶Ô h‘Rx»»_,½­P„#À{@æí•]4·VM)ëÕfy…¥]ô€ËÅ].ñªNê³½'Å{@Ë‹åİ‹‹ ‹ËU•ah^"9 bàíBcXTé¶Ín‹¼ 1Ür§¤í²J§ ÅmÀ¯§`x)D’M€ô‚¤z@ Œ]a;TZ1 6 ’¬2c¨lCŒ‰ÕZ%‰Y»2 àî!Æ¨Jm(LU.’\T*˜Y® *Bˆäs)Ìe:¥™óÏêyaªra•\.iWØQ9²Úñ”ìÔRúàŞ¶m»5«³.çîmjû¢tÛV:jlf‹‘„Ìlif³¾
+1 äá–µª\r
+@S`Zt¿d•ZJê)‰Lf*U¹˜‚ë*"ciC‡\¸$}Èà‘ïGLAf¶!ÀÌlİw°¤üZhZéÒúÀ*éÑS<LªÃ§¼÷œ û\.JÉ…™ÙsÊ‡æ€hÂñŠ×‘Œf•<CÖA>!9İ×óOÜ0c#.WØO¾'İĞİy$Š+_7½g>·ï§¶!áˆS¶]ª›ÜıIìe§—ËûÌİ3™µ­â»cÔg¨)äøCÒnĞ#|†Fı,c$¤b‘ÂêÄÆ=1uó½ô ±Ì‡²„tB|9èruäx‚ñóÏ›qİ½—{"@Úß>+ÆÓ€õd"&ÃÁâNÚÓğgåº5Óò²»ç:€e"É}”f„7¢'ô’<ÔpÎOš1&Ï¶/m(#­N 2WÙ¹)X»VéîJSqsÖáòÓ¾‡ñ	=Ø±ûMã‘
+¯Ùg9Id²àƒ¾êDÒ‰'¹¯ñÇî£‰ÖôÅn¾iÁá¼»À÷ÜÈ÷Üü 8&á°zûûRn· ÅÅ:b˜<òÀ9£à	¢Ñ	¢Ôíè¾—˜mh@~B£SŸIªšüİ?èòaOW\«|mºß‰)H–\µr={»G_çA%SBAÌ)IKİ‡k•ïOR;¶Û¶£>—k
+İ+™Àğ &QkÔ`-5–COìÄøùk¥2Ì gÈiòÚ,µ#óÍL¿»—‹8ÙÃo
+ĞNdŞG¥²DKµe¡y¹Csã‹çŒgè@Kmí™Â@»#ÖÜÇÄÍ³×Àäÿ4ã…4ë%Ø7!æNŠ©*µ–´=1”ÛŒ™wÒ)ÀöÚˆ†€É‰ëÚ†ç{d·½JÁİ™åWrX›í}òPĞAÕL*4A!›üoµÍâŠê5€ÍL|`f+çTåtsß—zhF%‡´<µÃŠÀ*`I ªĞ5€ ,l†“ğÍY`§–$l'·RñÕ´ö°¥BcG}Ü}%iÅı½^: NÀpBNxb:İIÉw ªÆ”:¨=œnÁ"c½Nv´óğ‰²ªØŒ4Xè;O O½Fjäézëµö8
+Ÿ„äKŒ$³]O%ã»RêAõ@£z8çiÿ¾*)5$eÃ%ñ”c<™çNÈ'€µ`!ÖkI+%/W4®ôx`Î1ö©Ÿ ?R!­ìÍzi¹`¬4HL"Ù÷†ğ[€6›ÍÚÌ®Ã|nÂµÃ¾ó‰ÉÌ%f‡jÛ©_»7OwÀm×VT8¥ô'D³Ì®" ¬V«€UÈçĞèĞ?ØŠäoht`ªv<qîdŸš7t/ø”¥V‚jÓïÈ¨·})øúúz-éÚÜ•º¸´—N¥ºó6’IÂ†k-Ñõ	$í0 >pJ™ÔM“ï”MpYªÿQGRUÆ¡…1ÇÑ(I?^·m»
+©hŞ*À9a DHçœé3Óõ3’:4W@íœ¤õ·,JŸÕÂC7ĞØƒ»º¸X`\ÆZ­VkwßÄ¬n!©Vš·@Ò¦à'(1—#2à¾Üd%{/iM:Ú¤JŞÓÆwü¿`’Ú‘„òï@r±XXÛ•³;•Ûl64Móøî­[±Ø¥€“!ä§’ÊÒ€ş<Œ°½u`Ò¾tÒæ^½Ü€Ö¤EïŠ
+@o#Àî'"$yÈê'Im«ÅâbÃâ^`¸É(é_?~üú+¯¼ò/w./ïÆŸİDÚpj±±WcÜt–ha¹ˆvõİÿø÷;îşMÀ[o½õföÇ¨øp÷ï|éK_úÇ Ûxu)=»¹rN{Ùä÷? AíÍÏ ü â?ë;ùÛŸşô_êîÇ>óŒª>”¹W,b@»¸şî7¾ñF8>÷›}å37ğúµ:n//ñèzÍÛ‹;Ÿ%ù‘„¥,Øëµ 1•ñ])e§ª}\©n/É"’×ë}³]RÎ=B$h DT.!B$-ª'±5K=g5€u/¤ Á‘0¤u}’MUìärJbŠˆªºi	Á.€sU±S¸ ±@±”ÔV•¾eœˆ)!0-ö%“Ğ zP+ ¶K-Ù «}¿^	µ1MCiîşp»mT+ õ¦…»‡Î)@b½mügµÚl›€¸ÛIÈáX7ÛÍÏk´İ¶àXˆñŞ4mÅjÚ‡"6Û¦ÉëÔ´íQ+3 p+ç{õÒ£ n%…èeØÂí—ÕÆ!×µ[IŒ$ÌÀÆˆjëÖµ2°!Ù`­ë‘ €K-ª›¼Ô­ÿWëz$ x7%½·p±jV·«Í‡èK€ ›˜DµŒñåZñ,á¶¤¥¤&"¶\Ş«P´Û0\|Sydcx±V@ì’&^ ÀBÚV(—èg’´$Y­Ê™…[’–è–Ò$‘²½z½2ÆaFhÅkS'0J )!d¬RåÈ !äÀJ	6Ù
+™”U.vãÛVx¼êË@‚²Ëu“¡X³„’É\N’XÖ
+(MOèTiÂGÍêæ®ppÛrLÛZ5Û¶UzG¶ór Y­ÊŒ³S ÒïËªU.'xì^Æ03[ÔÈ²SP7üe‰ÜÕ	Hˆ	CïÙhfõ²~ùF¨gÛ5Ç¡0bÛ‚hªµ!‘!3DNUµ„B7w¶°!'k^0dÈS³;·MYÍ€†„Ñû¼¼â8dÌåƒm»{µä´ÉW^tR”À´¶TµLAj
+ı\³z%K¯¾2ÂÉîmUV¬r4u›±Û
+$êU¹.¹ë¼|YªN¿r>T¾ÈT)C·,¨ê–I&Èo·Õ½%™z}`Ådñ²êt.¿’·.¦?ª¢¹qHLN¡›‘ ŞE[³’•ÁT@÷¶~­6”·¼K	^÷úä¶bŸà	Cr
+İùu­€\j²H…FÒ{ •P9ú¼ù ÚyÛ6>8…ÎmKZUìšz’y¿¦B•G+m”V-ÂuÅ648…N	 Wìå6	cñnd½ï>´Ød5‹³—«ZB	Cç¶M[·„\ÍvÛ€6mÕj¥õv“ÇX	nÖ[¬×ëj%Ô4m³YûHå¸Z­ª´Ùn7ÛFC¡±Ù8<xP/ ¦Ù4#,ë·M›W©òX7Û¦mxIÆKk›Ç>xğ J¶ı_?ñ/Ü]ò¶ˆK Ş	›õû?y„|¾F@/,ü‡Ÿ{í“·şóÍãòEo¿ıößø*~ş±ßzV¹sï
+üâÃ3É‡ï¯ğÂ«ïÿÀ€·ß~ûï |uo¼şúëàáÃ‡÷H~²f4’î ¿şõ¯ÿııû÷ÿê³¿ó‡×5ZÜÁå~ğƒˆ$¿öÅ?ù³÷Š%œª<^º÷Ò{ï¼óÎ×" \İºÚÈÕÖmBV/[./Öª»rÚ×±#»åj[©âÊi–‰<h¼Ğà´/86sKëVÀFç$!A*®mï rpš+§% ’0håg ¨÷r.mÔ-"~.6Ä•¼ŞªÏ V­‘\ÉÏÈ†@¬^ŸÊ5[ÿ¿Ívûşù8¡¡¬9rª´>23ws?•ÑJÖ -Û³±¡´:¼ŸÉä2‘í®_¹Ê… 4ÔÙ¨\è&
+óœT1 ç£rİì`Êuëh—Ê‘‘gÈHíyH§W9vn*×oC}6nÛq&Jnû,ë@NAãhg©ú<+öâª_åš­­·Ûg£rçy9Ö¾Ø×¬—kÏÈË‘xVÕ»mÁÏFåí‡(ï>û<É)‰gç8¡Qy{D•ûƒ*¶D-÷çÓlzrÊçX¹»ƒáŞÏsßXå?ä¦<OyWÛçä5‘P·¨¤v>ïMÁwÂÜ¶£å·öœlbÙy:2ÛPèk;saHÀZvŸÛ_a¼ÊÏ:XÑN+?éŸÚbÈ_õ E~~{XåDŒimœ´§#é¿…“Ô¾#UÑ
+‡ÊBSOÛ‰ıÃ¤86!Œ$A SŸ£›*ßØœoêßâº2}  s‚Ö¹DŸáÜeÔ°ÇğSK²¼×Üg 0á°ÊQJ[ßªsÉ]dç@UÒ†ìıïrsUöH(ˆ3®uîüÎ¹nƒ±â*:+Ù8÷e^FeĞk Qıïp8¨§N÷“ì[xè\÷¿3W·)	’ÍÓ´!°FÁkÜic’Vá6v\³rÏğvÌ~R'Ê!S¹¤n¶§!”ApŒ-Ø÷úÒ"/YŞ{¼%§ŞmÜË)ëíVÙÜ‘w>ó¯4ŞÍ}n—7ÎßÃu„œÒa‰Ë•›”kO»·çuxm £ ©½sÔ¥ûRÌÆ’¡[V3ï2-q§ğÈ™ ›ÎÙ±ÄSb‰†–¦çÌÊB½û=ÄPlVpœkHqŞFçæâÓM‚ğ|Ì1ö.g,)Ë‡:éXƒÊFî6p'…aÌ<Ë°±ÃÁ®,]ê)ÎIGİvê›f!9	sëŠâ>8N“fzŞrÀÌËN1 C•çË™bÑ$®ajèùşÁºõç¦é˜F£èñ¹¿'^ÎÓ„ßi¼‰t;É†|×	cjğ™8'JH{òÎ}k,!±×nšò«ıııÛ6eµ#8ğ+›õlŞ‹jÖİğ	Ø·vX~ ÜœÃ(kÔ·Át+éõô.¥S«[Ÿ6Í1ÍÒ~óĞ´X2heOR…¼¡’Q4±\xRcu°6:«j‡\ö\î ¤8>Ÿh8è<L}TÆ¡’™å†Øl¯s—dn¾Ì§zCOçDX™k×qÆã•aä¨*÷Sc4x¹¬¿6;C4UZ’®ğÄNlĞ³Ãi»›H…Ş:]“ò°²Ùw¦¾I<bC,%TFOÛU#×p'y‰ƒ}¤ù¸DÍ¦İ2¥‰Ø«¬ü¹Ëó=ŒıöØ‡ër®T»4¢l¼txÎw¯¼æã  ›2ˆ½ºâ…_<y¿O9ÖÅÒ~‘?àÙ÷Ä"=Ï‰R%÷UÏ§¾{÷·^ÅÊ`ËQ¬íç˜÷¾Ê©I0‘óÙÍN¶³!=a6º×,¬~½EÒ3ìcm’”l›‡Fì»ñ!ï=Ô> biÉÎ•#KOÇãi‡Ú{·ÎÙXêÅ¦¬nä6_¾ÇRIgDØ)às@IXÌÜÄáÇ£»üM,sWœÆ\:Å)É†<ı§Lèèe-$cÀN æXymôíà±:ŸÎ!M„T4P>â“âP¶!v*ÔXœcf1«kPCØ¥9;%.¤Îèå)É¶E(óÿHõóúrF8…~õÖ] D®pqÊ¨=Û‚¶Ö‹ÖvÔuğØ>¨¯u3‡\…İ%µd
+°İó}?½z÷İw¿uÿşı/¼ø‰ßıf¿LhA{d…mõŠ1ñ„êkr³*q¤ 0¢:Q\ÒdLO€ ß}5èÁÿûO_~ùåo Ş}÷İom6›/ âc¹\~ûÕW_ıâÿ(º‰	¦Îû    IEND®B`‚    ‰PNG
+
+   IHDR   9   x   HZL   	pHYs  Ä  Ä•+  IDATxÚíšÏe÷QÅÏ©ªïíîùå8™¶¢x€˜à°ƒ ˜!–Øf‡–,²â@2^!!±FbÅ&¯Ù alËa‘HH¢XÛÉŒí±=OO÷»UuX¼÷Æİã‰,î¤ÛïHİ÷ŞÖûõyUßªúÛÀFm´ÑFm´ÑFm´ÑFm´ÑFm´ÑFı?ÅÃÏ?ÿüo’ü# _ğ É Î'„gÀw%ıËåË—_şä‹/¾øõî~ìá‡şÑ£>úI 8Gò€ ñKx à‡?şñßzóÍ7ïîï=õÔSßÃá.éOüñç.^¼øĞıÛO÷Ş½vû?¦3–[ÃóÌQáSûÜÈíwúâÅ3õ‹"yç=ß¿~Ç>xw¬…ïİH?˜+{ıÊ¹‡¾úÇ_ùì¥K—ö~ğƒü©¤=’/ t÷¼ôÒK¿~ñâÅóÏ}ç¿ŸëYû0Nµ¥ËúÀçÚ1f97zàÎgwú¸ï¼wÇ7<Ë­TÑîÙó¨…¢gÅ›¯ŞüàúÕışæŸ}ék .IÚ¾I’[’>ÀÔÜ;æ[Ó˜±e9…''Ë±tuMÛ#³½H{4³İ§íğ:˜clÃ»,¶r+h[Ñq°˜Çb?À |äÖátİZ™>{nºÀ°š¶9s²a9¶™Ã™6"i1Y-n/z:;[4·“Ù\î6c®Ğƒ´°Dh0¸oCS;€ Î 8¹½ª g¶ÎÏ¸1}²ŒÉrk²™a5¶l¶=ÃT­ªö( ÇÙnÖsz˜|Úv‡"h6&o?XôHïpï¨V¬
+åšëÃH®ŠÏÖö}†îéÃ2ÆÖ‡ÍcË2L…ğ4g“¨ÌìˆĞ'¦™$aæô
+³È
+í¸Ã5sLÆ0·¨èPUH:Âuä@Œí¸@·ô`aIgÆ°ô°´°2g™±H‰–ô‰C’\BİœÉÜ®F@#ƒÖaÎP1îå:rA’1ÙY#Ë"ÒBnÉ%Xj×d¹Ğ 
+€![IÁ›4’.£¯€c„y²#aÈh7'ÉÕç:9­_ÍÂwœ,ÒÂ“Î
+CÑ˜NKíBÁPhvë²a0Ğ.ÂfeŠ0FİH—:H~è™ÓaÈ±Z“rÃ ÉÜ$Œd‚4
+FÊH+‘FÃĞ$£ø¦e$l§¢9)'îôR‡7üĞ$©w¯Ü¾b“ç0›}0}0=bIaÓHÖ>PcxyÖ'Y›çòšá=·åbÌ\0*sÔ¬¨Y1w^T\úÊƒ¬FÖ!%­ğşàfî‡×ìÎÙ¶˜#löQsL–1l­Î–6y×P¹ë i‹¹¼esväAGÎ=rÑQs9{ô¢J™¥±jm¾æZO<¾‚mªÚ@ƒ Å¢h¶:zŠyˆÙ3ÂaMVÃº›óÜ‘‹°š5:¤Ò@+¨’€¯¹âR=h‘È’ÑaL9¬Š2U«<¦êšÙŞëäèE{—¢[Ë£-† 0–nãĞ> ®C (´Qn9SA0….T’"ÌtY¦O²	²éÙÍœ;Tí*zgGNÑ… ËAàúj¬Û;ysu|äPÃi–R;Š)°*;(–7*¥nV“h¸}òq¬†kÁ”°j¸ª]-W­ÁÌÕ À[ ^sÅİ.õ3 ¿A0ÑŠš¹mT¡Y¥jƒµˆ†I¨cÚŒ4)ÁºÚ$š$ï‚K0$#h‚À« ¾¶æZC¾»:¾ñ·8Ô-0)îR±ºèlu‹DÃp|jA‚I ªMKğL!…Dƒè ^?Ìu/äÏ l(hÕè««ÍD©H6ÁL„}?)ĞÑM	”dÒò K2ÀW\§ëU©‡`ÁFSj34Z-B”N±ºa<~ï£"%Š0HËn™&Â¨&€«÷pm´ñ]7¾ëÆwİø®ßuã»n|×ïºñ]7¾ëÆwıEú®×zçŠÅÊŠ¦;Ó·b_VÛ–6¬-PÓğ‚ƒ[Wµ´$sé»ÎÙ‘‹¬:ÈQ¥¨TÌÙ£Sï»\[ìÛğ¹‚³‡¥;g˜ÇPiŒEmY·œ&W•,®^”«‰˜÷ÿ«´ã¡Øè¾ûâåo­Î…åÂ§fù¼(ÎÕÑí‹yrfäœs•FeG¦²çúxßÕÖ‹ŒFO…Í–˜4|–àJIH¶›ºi ƒ¡@ì.´>Ë#@X=j%HZ­u¡ÍÔª¦ xŠ½Pt¶0÷êÑI"1PˆN÷÷]%qí»Fúd¢¸S!v´Ëšmiâ İ½µ€5A •7–ë‚•` lH®@ûPtm½/X‚ĞF4 	,SWÓº…V7Sfé²$Q4•˜-2İÙğÌ}×5W  ›·	ÑÜrØp3 “!3Ò†nS1
+°D…€Ò…–Ş»DŞË7¢Ş¿7@F¶„6R\UnŠ- œš(5ª¡²FG/ÛWD[[CU Š„ÊĞ¸Ağ›{ O?ı4QøÀ`DãPl`Ş#=hf¢b.ª&Q£…Ñİ£A­Òİmj™t  ¡ç¦€Uæ¬r DĞ ˜‘ a(N8) gg³“íIcu±("áòFã]“=ŒÂÏ>û¬Åc=Æn
+²*¼=5¿ìF’£.a»J[­Şªn+Iİİ)	ê®´ä“º×wè¾g^œ¶Ê] Ì@#H`¤4sºaÛÍÏ‘´£ÉìC80YŠ:yuuUÕ«\n“nîîî2vww‰9¯œXÔ5—ı‰ağ	Ôt6ÑÛ™ÅÌÎ¹ªªº+¥F§ºÔBK½
+Z·´,pT¯{–pŸyŞ H' ‘¶ü†IÒÑhnÃÛiˆğˆğ3á~>`4ì¹°0ØA‰®fZäû»×v-v¯íšJïHİÑ;&5ÙP÷¤í¹u&çêƒ¹²æâ\ÅœİÕİÕ%	İÙBõ2f]ë& ©—”ºÛp¨Í€DÒ@,Ë•­Î0ĞÜ–C«;ÒÓÃƒ>Š##Ü4âlĞ'kÜ!8¼¹¨Û¸î"u pÁc:7±oõMŠÌ[xß¤-BÛ ¶gáLÎ¥ƒEê`1[eõ¼(V5z‘¦jõœènª%TZKï}™½„šk8Ş“¯"—3c­fgl_¦.ÃYa4ºÕdfáªhD8z’i(Qw&Ğ)@×mİ0ûVßòm'^öõ÷_zÿÁÓlI XšŸfÈã‚ O?ıtüáï^ş3ü%‚‡º7ïöµ#'wÇ-/ˆût>ÿçÌr$aL‡Şôç¾?¼ĞúOj}WêºüÔåïŞ8„MÆU‹â7~ïò"âw.}şìÉ-ÇíƒùosúÒóÿşâ7üÕİ/áê¿^={~:şûüşŸ¿ûÆ÷ûO<¼Cã‰MÍy‘x}OoûşOşñÉ'ŸüÛ»³ë­Å­æ6¿ıÄ×/íœ½°}²ï{ˆ[û»¯]Á·<@1ß˜û½ı÷À/ò+¯|ïuüê—wO|¡™vI>´*¬ påúûâ¹e‡>Á©z÷¦ÈŞâp÷¨Ø?·ßWß¼ŠGñ(¸4Nºöoçò~óªEÆâƒ…ŞºùV/!‰“VUïë{µÖËıäµİk}³oözÑ†HŞ»Û‰k×®éÿy£Ö¥é4¬ÉôĞW^yE/_y¹Ö‘äécD<óÌ3ZoôHÂüFò°õâTûA™¢Oåš¼w$²Ó‰SÒ'?6’Ÿt=‘¼÷¶ğGÓÕ6éz"e’üÉ'ŸŒNÉİ`†ÿ“£Rı­o}kHr¾óÎíK?üáşÍú‹Ï_|äÂ¥/|wòÆ}¼ú“WŞß~Àşù‰'ø{>ÿÜy=íÎo]güüyÆ)H×qfÂ›¯]×ÿ¾ö£Û[çü,>:¶Së»ş§Öw]Ÿ¼ğÂ}ª}×åVòû®ë~Irßwÿã”ú®‡!O­ïz¤
+ŸVßõ4:úXgàS±Õ:¾ëQÈÓë»7¾ë©1²6¾ëÆÈ:Aéºñ]7éúK«ïzRõ©ô]ÿñÖîmy    IEND®B`‚      ‰PNG
+
+   IHDR   P      İŠo   	pHYs  Ä  Ä•+  ¦IDATXÃí–1nGEÿ¯îå’’!S¬+ø|Eº…ïag>‚)s¢ÌWqäĞ€°¤şÏAÏ,II4L&J¶€ÅnMWïL½şU5şñÕ«‹^¼x¯“İÛ~zızßÛÛı“7oŞüuÂqko÷Oúî¬]=ÿ{÷î„ãşöûY®º†¾oùó„ã6ô´kÔ³wô?N4p<ëÖ¸j‡ñèDãşf«>¢Kû0ºì˜Ëeäâ„ãş†¹ì?6ãü„ã ‡w1.–Ã8•ğƒ¶‹j>°ûRÏ°ƒzÈ¾ƒ/ÎOjİĞÈá^ ‹öŸI÷²%)øÎ8{Æ OŸéÿ¾ƒ$uV¸ó9Íò’»ãâñ ÃpµÖm,K¿†S7’nkr±$UÍ5ƒ7’ÔbÓf\“äÌ½Ç
+ªÓn_snûÔ­än¾Ll$o¥®÷x$­tôğêe×’o{ÇÈùrv´^Ğ=¼7¶‹’±íîù+Í®fÊöQV¥j3;Ä6a.¶-ËøúVÕ"Ùø¨8ë¬:ÖÆZYË¾IÌ¨M‘0! UMY*ÜğÀr„4&Ç„ªS3^ìˆÁĞ°ÈlÛ=«Ó»ñ®áGN•±MU+¹Rå¢”î*—°-WQ’ÕJ%D¶×Rµ\–­&¯ñGH—êŒõjÍşº,ê³¥<Ól[ı#OFÖZ¦–„ˆš°³Á Ñ%‹œI#ŠŒJŒ“2‰#ˆï2†¨‚DI¡I½·hÎş+™ŞÜl¹l—¥f·²p£•
+·YŠ.krµØTXk1[¸\¶5ÿÌ[³³¦6u³çYšto	í£:ß@~´ê˜w˜w"l‚jB>¢ÁN”	Uëµ	˜áØ	ÎP“FFš2¤¾DQ‘ÑUgı¬úùyéë©jÍÕ=ÓnM.µ	Ë¢É­lJ®©FQ¦J°ª(T«be‰Z•À*{ëYu=8¼­½ös…+1EÈq  m³F¬å×Éfˆˆ„‰`ŠÍa„I 4V¨ƒÔr†2’,˜”Ùw§ÿ³ôoKîšbÙ1IŸwæĞë5ÉÑ©¢Ñ‰Z¤BT¤ªˆµH&Ô\W!d¤b6.oÚY¥tç°ÙàØGÖÌßb6k­MÜ©µ¶r,¥¤a«RÖ°e[Ãò˜ëY¬Z$§ÌAÒbi‘µ8}Qi1†YLmŒçıİ7¿~ÿò»_NoÅ÷·Ÿùíå¿$pĞì8Áı    IEND®B`‚    ‰PNG
+
+   IHDR   P   \   ùÓ2Ö   	pHYs  Ä  Ä•+  &IDATxÚí1kQ…Ï}óv³ËºÄ±JaÔˆ…ÿÀ2E
+ÁÂôVZYûë-ìÄŸ`‚¤×´1Iaa¶3ÙIfŞ»™Mv’Yx³³ â90„MºsÎ½of7+  ª²»»»šçùkçÜ3U]uMªz àSçï××× @ `{{{­Ûí¾¹³rïi+ê,ºÖ{…ª’ZÉDc%Ï5şøy°<<ŞØØøbH«ÕzywuíI'ê-g§‘"r›°Ş…mwáÆí÷şşö}ï€¯€ˆÈó~¯¿”Ÿ*ÚK`ÓB ôº½ecÌ&€€1ÆÜ1ˆ,#j±Öb0,Y  ŒH‹hB; ½x-— ÂÇ±1 ·F²—¶$ÇYdˆ`N¤ëÉ{¯%€<t4í@QBŞ«"\Ú·©°M°%Ø ØàyÒ…a¨S",tj®ÏkŒ‡÷ä@3m‘æ\ªj®V`ƒ0éÍ²IÛIó‘aİ%æÊC‚Ö…@¸HI!Âlv2ÖÄW«å
+@a„ƒJõH|õ§Hi
+“`ƒ)ác¥Yö@>Tj¨Ò¦kœ£"ä9ûÃ³ğL¢åæaZpæ«ò=ÑÁ7TéÀy98Ï!Â×‹o¥	1^ÅÈí>và¼;îãş»'ºga:ğ_ìA:¦ÙŒ0E€Œ0øŸ;îãÍF˜ 9…Ùƒt ÏÂt RH€H€  E€H€H]ogÑH€6Vé©?¥TkK’$e€Î9Ò	qµPU»¿¿?*Ì²ŒÏ†æyî¶¶¶ÎlnÀ£4ME?;<EãŠk·Û:>;Ğ}LÓô÷^“$±Æp¶TÉ9çûı~Ç±=<<ü À@ÀÍ·qŸ8çÔ{Ï«âÊ²Ì‡Ã_ƒÁ`À" +8ÿ´ 7Š«Sü.ËÈŒ Ä  gãøN\(bÍ¯
+ª¨@ @à¬øéÇ&AÊÄE•jáD?~ıÈ(èÌSD     IEND®B`‚    <STYLE>
+	<VERSION>
+		<NUMBER>2007</NUMBER>
+		<TYPE>20</TYPE>
+		<ID_PREFIX>SILVER_</ID_PREFIX>
+	</VERSION>
+	<DESCRIPTION>
+		<NAME>Obsidian (black)</NAME>
+	</DESCRIPTION>
+	<GLOBALS>
+		<BarText>0, 0, 0</BarText>
+		<BarFace>233, 238, 247</BarFace>
+		<ActiveCaption>233, 238, 247</ActiveCaption>
+		<CaptionText>70, 70, 70</CaptionText>
+		<InactiveCaption>186, 193, 202</InactiveCaption>
+		<InactiveCaptionText>70, 70, 70</InactiveCaptionText>
+		<FloatToolBarBorder>124, 124, 124</FloatToolBarBorder>
+		<BarShadow>172, 175, 183</BarShadow>
+		<BarDkShadow>124, 124, 124</BarDkShadow>
+		<BarLight>233, 238, 247</BarLight>
+		<AutoPremultiply>TRUE</AutoPremultiply>
+		<HighlightGradientDark>255, 219, 117</HighlightGradientDark>
+		<HighlightGradientLight>255, 245, 204</HighlightGradientLight>
+		<HighlightDnGradientDark>255, 184, 94</HighlightDnGradientDark>
+		<HighlightDnGradientLight>252, 151, 61</HighlightDnGradientLight>
+		<HighlightCheckedGradientDark>255, 171, 63</HighlightCheckedGradientDark>
+		<HighlightCheckedGradientLight>255, 207, 146</HighlightCheckedGradientLight>
+		<PressedButtonBorder>251, 140, 60</PressedButtonBorder>
+		<Highlight>180, 201, 233</Highlight>
+		<HighlightText>0, 0, 0</HighlightText>
+		<MenuShadowColor>240, 240, 240</MenuShadowColor>
+		<TOOLTIP>
+			<DRAW_SEPARATOR>FALSE</DRAW_SEPARATOR>
+			<ROUNDED_CORNERS>TRUE</ROUNDED_CORNERS>
+			<COLOR_FILL>255, 255, 255</COLOR_FILL>
+			<COLOR_FILLGRADIENT>233, 238, 247</COLOR_FILLGRADIENT>
+			<COLOR_TEXT>76, 76, 76</COLOR_TEXT>
+			<COLOR_BORDER>118, 118, 118</COLOR_BORDER>
+		</TOOLTIP>
+	</GLOBALS>
+	<MAINWND>
+		<CAPTION>
+			<FONT>
+				<WEIGHT>NORMAL</WEIGHT>
+				<QUALITY>CLEARTYPE</QUALITY>
+			</FONT>
+			<ActiveStart>62, 62, 62</ActiveStart>
+			<ActiveFinish>47, 48, 48</ActiveFinish>
+			<InactiveStart>153, 153, 153</InactiveStart>
+			<InactiveFinish>146, 146, 146</InactiveFinish>
+			<ActiveText>92, 98, 106</ActiveText>
+			<InactiveText>138, 138, 138</InactiveText>
+			<ActiveTitleText>53, 110, 170</ActiveTitleText>
+			<InactiveTitleText>138, 138, 138</InactiveTitleText>
+			<TextCenter>TRUE</TextCenter>
+			<BORDER>
+				<SIZE>35, 31</SIZE>
+				<CORNERS>5, 9, 5, 3</CORNERS>
+			</BORDER>
+			<BUTTONS>
+				<NORMAL>
+					<ConstSize>23, 23</ConstSize>
+					<IconSize>17, 16</IconSize>
+					<SIZE>17, 16</SIZE>
+					<CORNERS>2, 2, 2, 2</CORNERS>
+				</NORMAL>
+				<SMALL>
+					<ConstSize>16, 16</ConstSize>
+					<IconSize>13, 12</IconSize>
+					<SIZE>17, 16</SIZE>
+					<CORNERS>2, 2, 2, 2</CORNERS>
+				</SMALL>
+			</BUTTONS>
+		</CAPTION>
+		<ROUND_BORDER>9, 9</ROUND_BORDER>
+		<BORDER>
+			<SIZE>35, 23</SIZE>
+			<CORNERS>17, 0, 17, 22</CORNERS>
+			<SIDES>17, 0, 17, 17</SIDES>
+		</BORDER>
+		<BORDER_MDICHILD>
+			<SIZE>35, 23</SIZE>
+			<CORNERS>17, 0, 17, 22</CORNERS>
+			<SIDES>17, 0, 17, 17</SIDES>
+		</BORDER_MDICHILD>
+		<MainClientArea>186, 193, 202</MainClientArea>
+	</MAINWND>
+	<EDIT>
+		<BorderHighlighted>255, 189, 105</BorderHighlighted>
+	</EDIT>
+	<COMBO>
+		<BorderHighlighted>255, 189, 105</BorderHighlighted>
+		<BorderPressed>255, 189, 105</BorderPressed>
+		<BUTTON>
+			<GradientStartNormal>209, 214, 222</GradientStartNormal>
+			<GradientFinishNormal>233, 238, 247</GradientFinishNormal>
+			<GradientStartHighlighted>255, 220, 122</GradientStartHighlighted>
+			<GradientFinishHighlighted>255, 244, 199</GradientFinishHighlighted>
+			<BtnBorderHighlighted>255, 189, 105</BtnBorderHighlighted>
+			<GradientStartPressed>255, 183, 91</GradientStartPressed>
+			<GradientFinishPressed>252, 153, 61</GradientFinishPressed>
+			<BtnBorderPressed>251, 140, 61</BtnBorderPressed>
+		</BUTTON>
+	</COMBO>
+	<MENU>
+		<Light>250, 250, 250</Light>
+		<Rarely>195, 199, 205</Rarely>
+    <Border>154, 154, 154</Border>
+    <Separator1>197, 197, 197</Separator1>
+		<Separator2>245, 245, 245</Separator2>
+		<GroupBackground>235, 235, 235</GroupBackground>
+		<ItemBorder>205, 181, 130</ItemBorder>
+		<ItemBack>
+			<SIZE>20, 20</SIZE>
+			<CORNERS>2, 2, 2, 2</CORNERS>
+		</ItemBack>
+		<ItemCheck>
+			<SIZE>10, 14</SIZE>
+		</ItemCheck>
+		<ItemRadio>
+			<SIZE>10, 14</SIZE>
+		</ItemRadio>
+		<Highlighted>
+			<SIZE>55, 22</SIZE>
+			<CORNERS>2, 2, 2, 2</CORNERS>
+		</Highlighted>
+		<HighlightedDisabled>
+			<SIZE>55, 22</SIZE>
+			<CORNERS>2, 2, 2, 2</CORNERS>
+		</HighlightedDisabled>
+		<ScrollBtn_T>
+			<SIZE>30, 12</SIZE>
+			<CORNERS>2, 2, 2, 2</CORNERS>
+		</ScrollBtn_T>
+		<TextNormal>76, 83, 92</TextNormal>
+		<TextHighlighted>76, 83, 92</TextHighlighted>
+		<TextDisabled>167, 167, 167</TextDisabled>
+		<COLORS>
+			<Black>124, 124, 124</Black>
+			<Black2>90, 90, 90</Black2>
+		</COLORS>
+		<BorderSize>2</BorderSize>
+		<ButtonBorder>
+			<SIZE>2, 19</SIZE>
+		</ButtonBorder>
+	</MENU>
+	<BARS>
+		<DEFAULT>
+			<Bkgnd>233, 238, 247</Bkgnd>
+			<GradientLight>208, 212, 221</GradientLight>
+			<GradientDark>208, 212, 221</GradientDark>
+		</DEFAULT>
+		<TOOLBAR>
+			<GradientLight>233, 238, 247</GradientLight>
+			<GradientDark>209, 214, 222</GradientDark>
+			<GradientVertLight>233, 238, 247</GradientVertLight>
+			<GradientVertDark>209, 214, 222</GradientVertDark>
+			<CustomizeButtonGradientLight>186, 193, 202</CustomizeButtonGradientLight>
+			<CustomizeButtonGradientDark>172, 175, 183</CustomizeButtonGradientDark>
+			<BottomLineColor>172, 175, 183</BottomLineColor>
+			<GRIPPER>
+				<SIZE>4, 4</SIZE>
+				<TRANSPARENT>255, 0, 255</TRANSPARENT>
+			</GRIPPER>
+			<TEAR>
+				<SIZE>35, 3</SIZE>
+				<TRANSPARENT>255, 0, 255</TRANSPARENT>
+			</TEAR>
+			<BUTTON>
+				<SIZE>22, 22</SIZE>
+				<CORNERS>2, 3, 2, 2</CORNERS>
+			</BUTTON>
+			<BORDER>
+				<SIZE>9, 9</SIZE>
+				<CORNERS>4, 4, 4, 4</CORNERS>
+				<SIDES>2, 2, 2, 2</SIDES>
+			</BORDER>
+			<TextNormal>76, 83, 92</TextNormal>
+			<TextHighlighted>76, 83, 92</TextHighlighted>
+			<TextDisabled>141, 141, 141</TextDisabled>
+		</TOOLBAR>
+		<MENUBAR>
+			<GradientLight>208, 212, 221</GradientLight>
+			<GradientDark>208, 212, 221</GradientDark>
+			<GradientVertLight>208, 212, 221</GradientVertLight>
+			<GradientVertDark>208, 212, 221</GradientVertDark>
+			<TextNormal>76, 83, 92</TextNormal>
+			<TextHighlighted>76, 83, 92</TextHighlighted>
+			<TextDisabled>141, 141, 141</TextDisabled>
+			<BUTTON>
+				<SIZE>22, 19</SIZE>
+				<CORNERS>1, 1, 1, 1</CORNERS>
+				<TRANSPARENT>255, 0, 255</TRANSPARENT>
+			</BUTTON>
+		</MENUBAR>
+		<POPUPBAR>
+			<ROUND_BORDER>3, 3</ROUND_BORDER>
+			<BORDER>
+				<SIZE>7, 7</SIZE>
+				<CORNERS>3, 3, 3, 3</CORNERS>
+				<SIDES>2, 2, 2, 2</SIDES>
+			</BORDER>
+			<RESIZEBAR>
+				<BACK>
+					<SIZE>3, 11</SIZE>
+					<CORNERS>1, 2, 1, 1</CORNERS>
+				</BACK>
+				<ICON_HV>
+					<SIZE>9, 8</SIZE>
+					<TRANSPARENT>255, 0, 255</TRANSPARENT>
+				</ICON_HV>
+				<ICON_HVT>
+					<SIZE>9, 8</SIZE>
+					<TRANSPARENT>255, 0, 255</TRANSPARENT>
+				</ICON_HVT>
+				<ICON_V>
+					<SIZE>15, 3</SIZE>
+					<TRANSPARENT>255, 0, 255</TRANSPARENT>
+				</ICON_V>
+			</RESIZEBAR>
+		</POPUPBAR>
+		<STATUSBAR>
+			<BACK>
+				<SIZE>35, 23</SIZE>
+				<CORNERS>5, 8, 5, 5</CORNERS>
+				<SIDES>1, 8, 1, 3</SIDES>
+			</BACK>
+			<BACK_EXT>
+				<SIZE>35, 23</SIZE>
+				<CORNERS>3, 8, 5, 5</CORNERS>
+				<SIDES>3, 8, 1, 3</SIDES>
+			</BACK_EXT>
+			<PANEBORDER>
+				<SIZE>2, 20</SIZE>
+			</PANEBORDER>
+			<SIZEBOX>
+				<SIZE>11, 11</SIZE>
+			</SIZEBOX>
+			<TextNormal>35, 38, 42</TextNormal>
+			<TextDisabled>141, 141, 141</TextDisabled>
+		</STATUSBAR>
+		<CAPTIONBAR>
+			<GradientLight>233, 238, 247</GradientLight>
+			<GradientDark>186, 193, 202</GradientDark>
+			<TextNormal>55, 60, 67</TextNormal>
+		</CAPTIONBAR>
+	</BARS>
+	<TASK>
+		<GradientDark>233, 238, 247</GradientDark>
+		<GradientLight>255, 255, 255</GradientLight>
+		<GROUP>
+			<NORMAL>
+				<CAPTION>
+					<DarkNormal>221, 224, 227</DarkNormal>
+					<LightNormal>240, 241, 242</LightNormal>
+					<DarkHighlighted>231, 232, 235</DarkHighlighted>
+					<LightHighlighted>255, 255, 255</LightHighlighted>
+					<TextNormal>55, 60, 67</TextNormal>
+					<TextHighlighted>55, 60, 67</TextHighlighted>
+				</CAPTION>
+				<AREA>
+					<DarkNormal>255, 255, 255</DarkNormal>
+					<LightNormal>255, 255, 255</LightNormal>
+				</AREA>
+			</NORMAL>
+			<SPECIAL>
+				<CAPTION>
+					<DarkNormal>221, 224, 227</DarkNormal>
+					<LightNormal>240, 241, 242</LightNormal>
+					<DarkHighlighted>231, 232, 235</DarkHighlighted>
+					<LightHighlighted>255, 255, 255</LightHighlighted>
+					<TextNormal>55, 60, 67</TextNormal>
+					<TextHighlighted>55, 60, 67</TextHighlighted>
+				</CAPTION>
+				<AREA>
+					<DarkNormal>255, 255, 255</DarkNormal>
+					<LightNormal>255, 255, 255</LightNormal>
+				</AREA>
+			</SPECIAL>
+			<BORDER>76, 83, 92</BORDER>
+		</GROUP>
+		<SCROLL_BUTTON>
+			<SIZE>30, 12</SIZE>
+			<CORNERS>2, 2, 2, 2</CORNERS>
+		</SCROLL_BUTTON>
+	</TASK>
+	<TABS>
+		<3D>
+			<BUTTON>
+				<SIZE>57, 24</SIZE>
+				<CORNERS>5, 5, 5, 2</CORNERS>
+			</BUTTON>
+		</3D>
+		<FLAT>
+			<Black>109, 109, 109</Black>
+			<Highlight>73, 73, 73</Highlight>
+			<BUTTON>
+				<SIZE>24, 15</SIZE>
+				<CORNERS>4, 4, 0, 6</CORNERS>
+				<TRANSPARENT>255, 0, 255</TRANSPARENT>
+			</BUTTON>
+			<BorderInnerNormal>233, 238, 247</BorderInnerNormal>
+			<BorderInnerActive>233, 238, 247</BorderInnerActive>
+			<BorderOuterNormal>109, 109, 109</BorderOuterNormal>
+			<BorderOuterActive>109, 109, 109</BorderOuterActive>
+		</FLAT>
+	</TABS>
+	<HEADER>
+		<NormalStart>247, 247, 247</NormalStart>
+		<NormalFinish>222, 222, 222</NormalFinish>
+		<NormalBorder>182, 182, 182</NormalBorder>
+		<HighlightedStart>249, 216, 157</HighlightedStart>
+		<HighlightedFinish>241, 193, 94</HighlightedFinish>
+		<HighlightedBorder>242, 149, 54</HighlightedBorder>
+		<PressedStart>255, 211, 139</PressedStart>
+		<PressedFinish>242, 145, 56</PressedFinish>
+		<PressedBorder>242, 149, 54</PressedBorder>
+	</HEADER>
+	<RIBBON>
+		<PANEL>
+			<BACK>
+				<TOP>
+					<SIZE>100, 68</SIZE>
+					<CORNERS>3, 15, 3, 0</CORNERS>
+				</TOP>
+				<BOTTOM>
+					<SIZE>100, 17</SIZE>
+					<CORNERS>3, 0, 4, 4</CORNERS>
+				</BOTTOM>
+			</BACK>
+			<CAPTION>
+				<LAUNCH_BTN>
+					<SIZE>15, 14</SIZE>
+					<CORNERS>2, 2, 2, 2</CORNERS>
+				</LAUNCH_BTN>
+				<LAUNCH_ICON>
+					<SIZE>8, 8</SIZE>
+				</LAUNCH_ICON>
+				<TextNormal>83, 84, 89</TextNormal>
+				<TextHighlighted>83, 84, 89</TextHighlighted>
+			</CAPTION>
+			<SEPARATOR>
+				<SIZE>2, 55</SIZE>
+			</SEPARATOR>
+			<QAT>
+				<SIZE>11, 24</SIZE>
+				<CORNERS>3, 3, 3, 3</CORNERS>
+			</QAT>
+			<BUTTONS>
+				<BUTTON_GROUP_F>
+					<SIZE>22, 22</SIZE>
+					<CORNERS>2, 3, 2, 2</CORNERS>
+				</BUTTON_GROUP_F>
+				<BUTTON_GROUP_M>
+					<SIZE>22, 22</SIZE>
+					<CORNERS>2, 3, 2, 2</CORNERS>
+				</BUTTON_GROUP_M>
+				<BUTTON_GROUP_L>
+					<SIZE>22, 22</SIZE>
+					<CORNERS>2, 3, 2, 2</CORNERS>
+				</BUTTON_GROUP_L>
+				<BUTTON_GROUP_S>
+					<SIZE>22, 22</SIZE>
+					<CORNERS>2, 3, 2, 2</CORNERS>
+				</BUTTON_GROUP_S>
+				<BUTTON_GROUPMENU_F_C>
+					<SIZE>23, 22</SIZE>
+					<CORNERS>2, 3, 2, 2</CORNERS>
+				</BUTTON_GROUPMENU_F_C>
+				<BUTTON_GROUPMENU_F_M>
+					<SIZE>9, 22</SIZE>
+					<CORNERS>1, 3, 2, 2</CORNERS>
+				</BUTTON_GROUPMENU_F_M>
+				<BUTTON_GROUPMENU_M_C>
+					<SIZE>23, 22</SIZE>
+					<CORNERS>2, 3, 2, 2</CORNERS>
+				</BUTTON_GROUPMENU_M_C>
+				<BUTTON_GROUPMENU_M_M>
+					<SIZE>9, 22</SIZE>
+					<CORNERS>1, 3, 2, 2</CORNERS>
+				</BUTTON_GROUPMENU_M_M>
+				<BUTTON_GROUPMENU_L_C>
+					<SIZE>23, 22</SIZE>
+					<CORNERS>2, 3, 2, 2</CORNERS>
+				</BUTTON_GROUPMENU_L_C>
+				<BUTTON_GROUPMENU_L_M>
+					<SIZE>10, 22</SIZE>
+					<CORNERS>1, 3, 2, 2</CORNERS>
+				</BUTTON_GROUPMENU_L_M>
+				<BUTTON_NORMAL_S>
+					<SIZE>22, 22</SIZE>
+					<CORNERS>2, 2, 2, 2</CORNERS>
+				</BUTTON_NORMAL_S>
+				<BUTTON_NORMAL_B>
+					<SIZE>43, 66</SIZE>
+					<CORNERS>2, 2, 2, 2</CORNERS>
+				</BUTTON_NORMAL_B>
+				<BUTTON_DEFAULT>
+					<SIZE>52, 84</SIZE>
+					<CORNERS>2, 15, 2, 2</CORNERS>
+				</BUTTON_DEFAULT>
+				<BUTTON_DEFAULT_ICON>
+					<SIZE>38, 38</SIZE>
+					<CORNERS>7, 7, 8, 12</CORNERS>
+				</BUTTON_DEFAULT_ICON>
+				<BUTTON_DEFAULT_IMAGE>
+					<SIZE>15, 16</SIZE>
+				</BUTTON_DEFAULT_IMAGE>
+				<BUTTON_DEFAULT_QAT_ICON>
+					<SIZE>20, 12</SIZE>
+					<CORNERS>3, 3, 3, 3</CORNERS>
+				</BUTTON_DEFAULT_QAT_ICON>
+				<BUTTON_DEFAULT_QAT>
+					<SIZE>22, 22</SIZE>
+					<CORNERS>3, 3, 3, 3</CORNERS>
+				</BUTTON_DEFAULT_QAT>
+				<BUTTON_MENU_H_C>
+					<SIZE>22, 22</SIZE>
+					<CORNERS>4, 4, 2, 1</CORNERS>
+				</BUTTON_MENU_H_C>
+				<BUTTON_MENU_H_M>
+					<SIZE>11, 22</SIZE>
+					<CORNERS>0, 4, 3, 2</CORNERS>
+				</BUTTON_MENU_H_M>
+				<BUTTON_MENU_V_C>
+					<SIZE>43, 39</SIZE>
+					<CORNERS>3, 6, 3, 2</CORNERS>
+				</BUTTON_MENU_V_C>
+				<BUTTON_MENU_V_M>
+					<SIZE>43, 27</SIZE>
+					<CORNERS>3, 0, 3, 2</CORNERS>
+				</BUTTON_MENU_V_M>
+				<BUTTON_CHECK>
+					<SIZE>13, 13</SIZE>
+				</BUTTON_CHECK>
+				<BUTTON_PNL_T>
+					<SIZE>15, 21</SIZE>
+					<CORNERS>3, 3, 3, 3</CORNERS>
+				</BUTTON_PNL_T>
+				<BUTTON_PNL_M>
+					<SIZE>15, 19</SIZE>
+					<CORNERS>3, 3, 3, 3</CORNERS>
+				</BUTTON_PNL_M>
+				<BUTTON_PNL_B>
+					<SIZE>15, 20</SIZE>
+					<CORNERS>3, 3, 3, 3</CORNERS>
+				</BUTTON_PNL_B>
+			</BUTTONS>
+			<EDIT>
+				<Normal>232, 234, 236</Normal>
+				<Highlighted>255, 255, 255</Highlighted>
+				<Disabled>239, 239, 239</Disabled>
+				<Pressed>255, 255, 255</Pressed>
+				<BorderNormal>169, 177, 184</BorderNormal>
+				<BorderHighlighted>164, 164, 164</BorderHighlighted>
+				<BorderDisabled>177, 187, 198</BorderDisabled>
+				<BorderPressed>164, 164, 164</BorderPressed>
+				<Selection>174, 196, 232</Selection>
+				<BUTTON>
+					<IMAGE>
+						<SIZE>12, 22</SIZE>
+						<CORNERS>2, 3, 2, 2</CORNERS>
+					</IMAGE>
+				</BUTTON>
+			</EDIT>
+			<TextNormal>76, 83, 92</TextNormal>
+			<TextHighlighted>76, 83, 92</TextHighlighted>
+		</PANEL>
+		<CATEGORY>
+			<BACK>
+				<SIZE>80, 92</SIZE>
+				<CORNERS>5, 18, 5, 10</CORNERS>
+			</BACK>
+			<TAB>
+				<BUTTON>
+					<SIZE>57, 24</SIZE>
+					<CORNERS>5, 5, 5, 2</CORNERS>
+				</BUTTON>
+				<TextNormal>76, 83, 92</TextNormal>
+				<TextHighlighted>76, 83, 92</TextHighlighted>
+			</TAB>
+			<TAB_SEPARATOR>
+				<SIZE>1, 23</SIZE>
+			</TAB_SEPARATOR>
+			<BUTTON_PAGE_L>
+				<SIZE>14, 92</SIZE>
+				<CORNERS>4, 18, 3, 6</CORNERS>
+			</BUTTON_PAGE_L>
+			<BUTTON_PAGE_R>
+				<SIZE>14, 92</SIZE>
+				<CORNERS>3, 18, 4, 6</CORNERS>
+			</BUTTON_PAGE_R>
+		</CATEGORY>
+		<CONTEXT>
+			<CATEGORY>
+				<BACK>
+					<SIZE>80, 92</SIZE>
+					<CORNERS>5, 18, 4, 10</CORNERS>
+				</BACK>
+				<TAB>
+					<BUTTON>
+						<SIZE>57, 24</SIZE>
+						<CORNERS>5, 5, 5, 2</CORNERS>
+					</BUTTON>
+					<TextNormal>76, 83, 92</TextNormal>
+					<TextHighlighted>76, 83, 92</TextHighlighted>
+				</TAB>
+				<CAPTION>
+					<BACK>
+						<SIZE>80, 19</SIZE>
+						<CORNERS>1, 1, 1, 2</CORNERS>
+					</BACK>
+					<TextNormal>76, 83, 92</TextNormal>
+				</CAPTION>
+				<BUTTON_DEFAULT>
+					<SIZE>52, 84</SIZE>
+					<CORNERS>2, 15, 2, 2</CORNERS>
+				</BUTTON_DEFAULT>
+			</CATEGORY>
+			<PANEL>
+				<BACK>
+					<TOP>
+						<SIZE>100, 68</SIZE>
+						<CORNERS>3, 15, 3, 0</CORNERS>
+					</TOP>
+					<BOTTOM>
+						<SIZE>100, 17</SIZE>
+						<CORNERS>3, 0, 4, 4</CORNERS>
+					</BOTTOM>
+				</BACK>
+				<CAPTION>
+					<TextNormal>83, 84, 89</TextNormal>
+					<TextHighlighted>83, 84, 89</TextHighlighted>
+				</CAPTION>
+				<TextNormal>76, 83, 92</TextNormal>
+				<TextHighlighted>76, 83, 92</TextHighlighted>
+			</PANEL>
+			<SEPARATOR>
+				<SIZE>3, 26</SIZE>
+				<CORNERS>1, 1, 1, 1</CORNERS>
+			</SEPARATOR>
+		</CONTEXT>
+		<CAPTION>
+			<QA>
+				<SIZE>32, 26</SIZE>
+				<CORNERS>15, 4, 12, 4</CORNERS>
+			</QA>
+			<QA_GLASS>
+				<SIZE>32, 26</SIZE>
+				<CORNERS>15, 4, 12, 4</CORNERS>
+			</QA_GLASS>
+		</CAPTION>
+		<MAIN_BUTTON>
+			<SIZE>38, 38</SIZE>
+		</MAIN_BUTTON>
+		<MAIN>
+			<BACK>
+				<SIZE>9, 38</SIZE>
+				<CORNERS>4, 10, 4, 27</CORNERS>
+			</BACK>
+			<BORDER>
+				<SIZE>5, 5</SIZE>
+				<CORNERS>2, 2, 2, 2</CORNERS>
+			</BORDER>
+			<BUTTON>
+				<SIZE>54, 23</SIZE>
+				<CORNERS>2, 3, 2, 2</CORNERS>
+			</BUTTON>
+		</MAIN>
+		<STATUS>
+			<PANE_BUTTON>
+				<SIZE>22, 22</SIZE>
+				<CORNERS>3, 4, 3, 3</CORNERS>
+			</PANE_BUTTON>
+			<SLIDER>
+				<THUMB>
+					<SIZE>11, 15</SIZE>
+					<CORNERS>0, 0, 0, 0</CORNERS>
+				</THUMB>
+				<PLUS>
+					<SIZE>18, 18</SIZE>
+					<CORNERS>0, 0, 0, 0</CORNERS>
+				</PLUS>
+				<MINUS>
+					<SIZE>18, 18</SIZE>
+					<CORNERS>0, 0, 0, 0</CORNERS>
+				</MINUS>
+			</SLIDER>
+			<PROGRESS>
+				<BACK>
+					<SIZE>90, 12</SIZE>
+					<CORNERS>2, 2, 2, 2</CORNERS>
+				</BACK>
+				<NORMAL>
+					<SIZE>86, 8</SIZE>
+					<CORNERS>1, 1, 1, 1</CORNERS>
+				</NORMAL>
+				<NORMAL_EXT>
+					<SIZE>5, 8</SIZE>
+				</NORMAL_EXT>
+				<INFINITY>
+					<SIZE>86, 8</SIZE>
+					<CORNERS>1, 1, 1, 1</CORNERS>
+				</INFINITY>
+			</PROGRESS>
+		</STATUS>
+		<BORDERS>
+			<QAT>
+				<SIZE>7, 7</SIZE>
+				<CORNERS>3, 3, 3, 3</CORNERS>
+				<SIDES>2, 2, 2, 2</SIDES>
+			</QAT>
+			<FLOATY>
+				<SIZE>7, 7</SIZE>
+				<CORNERS>3, 3, 3, 3</CORNERS>
+				<SIDES>2, 2, 2, 2</SIDES>
+			</FLOATY>
+		</BORDERS>
+		<KEYTIP>
+			<BACK>
+				<SIZE>15, 15</SIZE>
+				<CORNERS>2, 2, 2, 2</CORNERS>
+				<SIDES>1, 1, 1, 1</SIDES>
+			</BACK>
+		</KEYTIP>
+		<HYPERLINK>
+			<Inactive>0, 102, 226</Inactive>
+			<Active>0, 144, 255</Active>
+		</HYPERLINK>
+	</RIBBON>
+	<PLANNER>
+		<WorkColor>176, 182, 190</WorkColor>
+		<NcAreaColor>233, 238, 247</NcAreaColor>
+		<NcLineColor>76, 83, 92</NcLineColor>
+		<NcTextColor>76, 83, 92</NcTextColor>
+		<TODAY>
+			<Caption1Start>247, 208, 112</Caption1Start>
+			<Caption1Finish>251, 230, 148</Caption1Finish>
+			<Caption2Start>239, 155,  30</Caption2Start>
+			<Caption2Finish>250, 224, 139</Caption2Finish>
+			<BorderColor>238, 147, 17</BorderColor>
+		</TODAY>
+	</PLANNER>
+	<GRID>
+		<HEADER>
+			<NormalStart>251, 253, 253</NormalStart>
+			<NormalFinish>212, 214, 219</NormalFinish>
+			<NormalBorder>76, 83, 92</NormalBorder>
+			<Separator>145, 153, 164</Separator>
+		</HEADER>
+		<ExpandBoxLight>144, 168, 192</ExpandBoxLight>
+		<ExpandBoxDark>48, 72, 96</ExpandBoxDark>
+		<LeftOffset>232, 234, 236</LeftOffset>
+		<GroupLine>145, 153, 164 </GroupLine>
+		<GroupSubLine>227, 239, 255</GroupSubLine>
+	</GRID>
+	<OUTLOOK>
+		<CAPTION>
+			<TextNormal>55, 60, 67</TextNormal>
+		</CAPTION>
+		<PAGEBUTTON>
+			<BACK>
+				<SIZE>54, 31</SIZE>
+			</BACK>
+			<TextNormal>55, 60, 67</TextNormal>
+			<TextHighlighted>55, 60, 67</TextHighlighted>
+			<TextPressed>0, 0, 0</TextPressed>
+		</PAGEBUTTON>
+		<BAR>
+			<BACK>
+				<SIZE>54, 31</SIZE>
+			</BACK>
+		</BAR>
+	</OUTLOOK>
+	<POPUP>
+		<GradientFillDark>200, 203, 213</GradientFillDark>
+		<GradientFillLight>229, 232, 244</GradientFillLight>
+	</POPUP>
+</STYLE>‰PNG
+
+   IHDR   F      ¶ü9Ö   	pHYs    Òİ~ü    cHRM  z%  €ƒ  ùÿ  €è  u1  ê\  :—  nõ=C   íIDATxÚìÒ¯nÂP†ñèz¢kš:\b›j{8
+5ÉEÔÕõ"6‚#©éT3³ìj7PM¨O{ŠxyÌ÷æ—3Ø¼lÏëÕ’ãñßÀuv7/JŸYÄsÚ¶e2;ßrê:<Ï£ª†¨Œ`#ÁF0‚Œ`#%ÁF0‚¹˜$ÍÈ‹²×yQ’¤QPÕM¯[ªº!
+Föğñı×Ë[wO]×+Ğ`x?ìŞ^X¯–N
+@’f ø³) Ÿ_? ,â¹ÓŸ…Á5Œe@.2Ë`,r‘X   ÿÿ õ­A¦ñœ©O    IEND®B`‚ ‰PNG
+
+   IHDR   F      ¶ü9Ö   	pHYs    Òİ~ü    cHRM  z%  €ƒ  ùÿ  €è  u1  ê\  :—  nõ=C    IDATxÚìØ!‚@†áOÌÿà 6‹A=ˆÍf"=ÆY(4ÀŞa3 9cĞŠxß¶i¿yfÓîªúµ<w…0©(JmİûŞ¦ít»^t>cÔ!Ï7ß2§$3S?ŒÚ‹¾0À 0À 0À CÀ 0À ã¹ìóÂäfØœ’˜|„ÿÊÌ|¼˜¦íÜ ôÃèbÇ
+  ÿÿ ²É®DœuÃ    IEND®B`‚      ‰PNG
+
+   IHDR   F      Z¯»»   	pHYs    Òİ~ü    cHRM  z%  €ƒ  ùÿ  €è  u1  ê\  :—  nõ=C  şIDATxÚì˜ÏKQ…¿yï.4¡"ŠÊ(¨SWş"*íYZ(”B¥iwR²h­¡R‚‹BÉ"B’yïÙE¬˜¶¸KæZæì³˜Ã¹ß=o˜¨R=¹áõ“R²³7rŞX[9·[Í±½Û9€ˆ °P^y.÷	!ptübìxï9ıú…ß>cŒù+ v«‰÷ôÙîØ<dY@Ç\]^Òºú‰µö. ¨R=¹iÔkd™ãèø9“ÖëW/‰c!ÙÙccm™v«‰s4İ¸—³³SD„…òÒ˜û‡d·xMRû‡¼{ûf„¦­íÂÄ½lm§œ¯W©Q¯‘$›whå¡$Ù¤Q¯ñdÆP*•	Áçæ¥T*Ón5‡Ä¬¬®3äÌÊê: fçæñ>äæevnN§8çèv¯™ÊÍL¿?À9‡s^¯GÇ¹yÉ²ç""kré—ß2Ö "ˆÖZBÈk-"‚¡Ğ?% n_¡ŞÀë	†(Ò3ªH1Æè	&R2$°ÆÁüy!5û 1b­CFÓ*‰Õ–¾#ŠˆQÒwÅ*å[¬ÒºJšÊ×jº•Šyc­RTtÌcøò§ô£dH·«+"FG0Eù>DLdE#Må«æ¢6b>U?¨1ôñ}%wOù5 U(˜vQ=9t    IEND®B`‚‰PNG
+
+   IHDR   F      ¶ü9Ö   	pHYs    Òİ~ü    cHRM  z%  €ƒ  ùÿ  €è  u1  ê\  :—  nõ=C  YIDATxÚì×=KÃ@ ‡ñ'—´~)¥»PÔE’|'G¿O†@7—Bql;K)š6}q)v±[î?ô C²ÜÃ/wGâ]^]/OZ-\v§ÃÅùÙ÷ó–Ú.àôøHF¥åùõ­€™Íæ¨•0™æ20*- ›Le`TZ,ÀO¦£ÒR¬!˜L
+f’m%¡3fšëÀ¨´X€ñøKF¡e¯V+`<Ï“Qi± ¾od`TZ
+ãëÀˆ´X ku`TZ
+_F e6_laş…ñ…`4ZòíŠÙxø.KgÆxk‡¯B‹	Âˆ8I1ÆsvÅIJF4uÃ‘Ó–ÁpD³Qgõ5Õ~zqò†\Í»qå aD¿×%NÒJ'“”~¯KF«gåªG•¶”s6õâ×äşáqmCßİŞTóàğ`íşıã³²–¤¿ !`A    IEND®B`‚     ‰PNG
+
+   IHDR   F      ¶ü9Ö   	pHYs    Òİ~ü    cHRM  z%  €ƒ  ùÿ  €è  u1  ê\  :—  nõ=C  ~IDATxÚÌ™¿JÃP‡ç&ƒ
+*J:ôJ©£ Ÿ@]|'GHpÌ”ÒN…ŠP(4ISâ`soZƒ"=¿³Â=_¾sîŸ$òøæ ˆaá¼ßg@ÁÎŞ.ü³Ó„aˆë›[u1,,Ï/¯ğ‹‹,[‚%X¬˜d± ÃÀâÄ$Db"1qÌ#†ÅŠùLR1,n*Å<bXœ˜”HLJ$f<#8Ş H#_.Í ªri³91"@1n£pC–Ê\,VŒ1²Zd{-[•‹ÅŠñŒÄ¬nø{ò†ı[•‹Å‰ñ=cj÷¤4}­ÈÅÀbÅø1ò/ÖxG `qbÊUÒŞ*	XJb|ˆ°ˆÑg)M%²Í-à×©¤ÏbËâyzÚüş¢ÉÒnëb´*”eKŒF..¯ ÍÒn˜Îæèu;P_T&oïÓ·è”kŒFC Xë­˜Îæ €^·óİµw÷j	6…¤ñ‡š˜BH_ ‘Äsşu³˜    IEND®B`‚‰PNG
+
+   IHDR         ©¬w&   	pHYs  Ã  ÃÇo¨d   GIDATÓc`  
+Êêş”Õıg````b œ½pó?#±
+(Èn$ÚÍèVãt3L¡±:#ùnÆçFœnÆæF¬nÆåFt> ³GË‡gŸ    IEND®B`‚   ‰PNG
+
+   IHDR         ([{õ   	pHYs    Òİ~ü   IDAT×c˜1cÆÃ‡™– dÓ’«@±ó    IEND®B`‚ ‰PNG
+
+   IHDR          ôK“ò   	pHYs  Ã  ÃÇo¨d  OIDATHÇUMkdE=§ª^w“ÌFtèìgaPaT]èm‚ËÙ¸rãÏğ'¸$BC˜•$
+Â(ãbâ&˜lAtÆi&W÷ÃE½zı:A0E÷½uêÔ9·î# œœœ|Šÿ9vww?ãñññ'[[[ïmooÜàôôô«óóóÇÉİßšN§m @¡O"¹¶Éİ Ö­ÓéôàìììEÀ’€µ„@ö›†£ÆkŒdH$é¨Y·qÅàß˜¸;ÜW3óaÂ ä«ªUµŠ¬f=úŠÍpò–.•‰Ùê~k'Şø	w_Ëqw¨ª&ñ,Š‹+4)¢I£¦¬1„~“»CÍE‘EÑfEØ$TÕ’»ëPz{¡®Å¬|TUSÎÙVŠ—D3‡ÒàN	²ügƒï€E$'U•ºÑÌ¡j+6·\1/9õĞ¶m“uÿ"$Àœ}á+÷ÜËîè…]íª:ˆBÇÄ†Öš£f«rÎ‹tqqñë«—Ï¿xãµ×?
+$B HvÎÛk}¬×“£½^>¹¼¼üî¾uxxøp2™`4éd2ñ¦i¬iK)yÁËÈy‘FUCÎ9ííí}HÏçó’û"‚Åbq‡ò÷G$s>ŸLrç÷gwí'OŸ|äîÉıû;f<_ ÅˆC¯K]«s}˜ÁÌqçÁìÙÓ‘ àº\-3šÆCXºùvD€¨"ÅRÏ‰$–mÆ²ÍÈR)E„@Ş`Ò±QˆšA²0isyT¼O®m²¯[ÅT¢†6ka  ˜#°$¡£c€©ƒ(o¥–»u3Ë DDK!Õ»wEµT­wLúXÕ§‚Ä_¿ÂâêM*îÄ°îĞÚu¬ˆ«f7	‰D"©1GÊŒhšˆ1¬µDUƒ`VPû¸&3ÓÉ¸Aí;[Š1†Ûî¤îŠ$‚“qƒåKÓD2oNFQ¤¤İì§µ1eQÄ°9ášÌ	€lnŒÑv5C@J+]†_DQƒ¨"H1`scŒ?I$ó½1–×q j QµªºQ„@¤XJÿŞÆ$s"ùÍoÏ~–7ß~÷á]à/?ığ9Éo	 GGG’üà® îşİl6ûò‚*Æ¤Ù)    IEND®B`‚   ‰PNG
+
+   IHDR          ôK“ò   	pHYs  Ã  ÃÇo¨d  OIDATHÇUMkdE=§ª^w“ÌFtèìgaPaT]èm‚ËÙ¸rãÏğ'¸$BC˜•$
+Â(ãbâ&˜lAtÆi&W÷ÃE½zı:A0E÷½uêÔ9·î# œœœ|Šÿ9vww?ãñññ'[[[ïmooÜàôôô«óóóÇÉİßšN§m @¡O"¹¶Éİ Ö­ÓéôàìììEÀ’€µ„@ö›†£ÆkŒdH$é¨Y·qÅàß˜¸;ÜW3óaÂ ä«ªUµŠ¬f=úŠÍpò–.•‰Ùê~k'Şø	w_Ëqw¨ª&ñ,Š‹+4)¢I£¦¬1„~“»CÍE‘EÑfEØ$TÕ’»ëPz{¡®Å¬|TUSÎÙVŠ—D3‡ÒàN	²ügƒï€E$'U•ºÑÌ¡j+6·\1/9õĞ¶m“uÿ"$Àœ}á+÷ÜËîè…]íª:ˆBÇÄ†Öš£f«rÎ‹tqqñë«—Ï¿xãµ×?
+$B HvÎÛk}¬×“£½^>¹¼¼üî¾uxxøp2™`4éd2ñ¦i¬iK)yÁËÈy‘FUCÎ9ííí}HÏçó’û"‚Åbq‡ò÷G$s>ŸLrç÷gwí'OŸ|äîÉıû;f<_ ÅˆC¯K]«s}˜ÁÌqçÁìÙÓ‘ àº\-3šÆCXºùvD€¨"ÅRÏ‰$–mÆ²ÍÈn described in this section](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/package/ShengBattery.cpp)
 - `host`: [PASS battery manager: 4074 checks](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/check-battery-host.py)
   Command: <code>python3 scripts/check-battery-host.py</code>. Revision: `8719a19294bc79eed72366a19070acfd8e131737`.
 - `device`: [PPS adapter: 8.72 V at 1.3 A in, battery +1.99 A, 1 to 3 percent in 3 minutes. Mac: PD 5 V at 1.1 A in \(1.2 A limit\), battery +0.25 to +0.4 A on the desktop, 20 to 21 percent. Temperature 31.4 to 32.9 C; full 9353 mAh, design 9800 mAh, 172 cycles.](https://github.com/Enlixk/UniXNU-sheng/blob/0f666a0eb0cccbadbf09cf704d4f5720423edd96/scripts/read-sheng-log.py)

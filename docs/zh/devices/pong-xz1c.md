@@ -274,141 +274,24 @@ Nothing Phone \(2\), iPadOS18 Darwin24 local format2 migration and board adaptat
 
 - services83é©±åŠ¨è€—æ—¶çº¦40â€“52ms/å¸§ï¼›services84å¤ç”¨çº¿æ€§çº¹ç†å¹¶å°†scanoutå¯¼å…¥é™å®šä¸ºä¸‰å¸§ï¼Œä¿ç•™ç¼“å­˜ç»´æŠ¤å’ŒçœŸå®fenceã€‚
 - services85 DBVå†™å…¥åå›è¯»32å¹¶æ°¸ä¹…åœç”¨ï¼›services86åŠ å…¥LPä¼˜å…ˆã€é”å­˜ç­‰å¾…å’Œæœ‰ç•Œé‡è¯•ï¼Œä¿ç•™çœŸå®é”™è¯¯åŠåç»­è¯·æ±‚ã€‚
-- services86æ˜¾ç¤ºæœåŠ¡è¿ç»­SIGSEGVå¼•å‘SpringBoard/replicatordé€€å‡ºï¼›services87ä¿®å¤GPUè¿æ¥æ‰€æœ‰æƒå›é€€ï¼Œæ¡Œé¢ç»“æœå¾…å®æœºç¡®è®¤ã€‚
-- services87 å†™00b4åè¯»22/00/b4ï¼Œservices88ä¿®æ­£GETå­—èŠ‚åºï¼Œä¿ç•™åŸå§‹DBVå’ŒçœŸå®é”™è¯¯ï¼Œå…è®¸åç»­è¯·æ±‚ã€‚
-- drivers/PongPower/PongBacklight\* éš PongPower è¿åˆ° Chengdong-Yu/pong-power submoduleã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- åœ¨è®¾å¤‡ä¸Šè§‚å¯Ÿè¯¥æ¥å£çš„å®é™…å·¥ä½œç»“æœå¹¶ä¿å­˜å¯¹åº”æ—¥å¿—
-
-### å½“å‰èŒƒå›´
-
-- 120Hzä¸ºæ˜¾ç¤ºæ¨¡å¼ï¼›æ–°ä¸€è½®å®é™…å¸§ç‡ä¸æ»‘å—è°ƒå…‰æœªç¡®è®¤ã€‚
-
-### ä¸‹ä¸€æ­¥
-
-- è¯»å–æœ¬è½®å¯åŠ¨æ—¥å¿—å¹¶ç»§ç»­å®Œæˆæ¿çº§æ¥å£
-
-### è¯æ®
-
-- `source`: [services141 REC: wake stalls display after scanout kNoResource while keys/WLAN/services continue. services142 retains bounded valid idle imports and releases real surface completion before asynchronous optional cache eviction; device result pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services142-wake-usb-audio.md)
-- `source`: [services131 REC: power HID events delivered, swap3783/3786 surface183 incomplete and no-submit scanout resource refusal; other services continued. services132 implements paired user/kernel source retirement on idle or not-submitted copies, after draining temporary objects. Kernel, matching bundle and loader compiled; sleep/wake result pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services132-wake-usb-ownership.md)
-- `source`: [services111 REC identifies null ath11k split-BSS callback panic, mobile HAL default setters rejected, native input modes persisted but phone keyboard layout absent. services112 real BSS adapters, UID-selected VAD ports, native kbd startup and same-build phone resources compiled/staged; stock arm64e Phone deferred, baseband still absent. Device effects pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services112-wifi-audio-phone-input.md)
-- `source`: [services109 REC: ADSP stage9 ENOMEM removed physical audio/battery sources, SBRenderer Neutrino abort follows refused Metal connection, keyboard list persisted but not shown. services110 early PAS/bounce allocation, 10 isolated GPU client scopes and native TextInput refresh compiled; device effects unverified. Timed restart stays off.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services110-adsp-poster-textinput.md)
-- `source`: [services107 timed REC complete: native InterfaceNamer timeout completion unblocks wifid manager and SpringBoard; real device count1, 29 scanned BSS, first visible frame and continuing swaps. Native audio UID preference and PowerUI retained; Settings association, PCM route and audible output remain unconfirmed.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services107-interface-namer-handshake.md)
-- `source`: [é¦–å¸§ SwapWait é›¶IDä¸åŸç”Ÿè½®è¯¢è¯­ä¹‰å·²ä¿®å¤ï¼›audiomxd stderræƒé™å›å½’ä¿®å¤ï¼Œ576é¡¹æœåŠ¡ç¼“å­˜ä¸ç‹¬ç«‹plistä¸€è‡´ã€‚è‡ªåŠ¨é‡å¯å®ç°å·²åˆ é™¤ï¼ŒçœŸæœºæ•ˆæœå¾…è§‚å¯Ÿã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services98-first-frame-launch-policy.md)
-- `source`: [services97: native en0 SC service/arrival, exact preferences entitlements, real VirtualAudio UID defaults, authorized IOSurface GPU/CPU handoff and actual swap retirement compiled. Device effects remain unconfirmed; base build scripts and Data retained.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services97-native-endpoint-handoff.md)
-- `source`: [æ¡Œé¢ä¸å£çº¸å·²æœ‰æ˜¾ç¤ºï¼›120Hzæ˜¯è¯·æ±‚å€¼ï¼Œä¸ä»£è¡¨æµ‹å¾—å¸§ç‡ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/format2/README.zh.md)
-- `source`: [åŸºäºservices81æ—¥å¿—çš„æ¿çº§ä¸è¿è¡Œæ—¶å®é™…ä¿®è¡¥å·²å®Œæ•´ç¼–è¯‘ï¼›è®¾å¤‡æ•ˆæœå¾…ç¡®è®¤ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services82-runtime-performance.md)
-- `source`: [æŒ‰å®˜æ–¹å››ä»½æ–‡æ¡£æ ¸å¯¹ä¼ è¾“ã€æœåŠ¡å’ŒDarwin24æ¥å£ï¼Œå®é™…ä¿®è¡¥å·²å®Œæ•´ç¼–è¯‘ï¼Œè®¾å¤‡ç»“æœå¾…ç¡®è®¤ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services83-official-peripherals.md)
-- `source`: [æœ¬è½®æ¿çº§æ¥å£ã€æŒ‰é”®å»æŠ–ã€éŸ³é¢‘æ’ä»¶å’Œæ˜¾ç¤ºèµ„æºå¤ç”¨å·²å®Œæ•´ç¼–è¯‘ï¼Œå®é™…åŠŸèƒ½æ•ˆæœå¾…è®¾å¤‡åé¦ˆã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services84-peripheral-interfaces.md)
-- `source`: [å·²æŒ‰çœŸå®backboardd IPSä¿®å¤22H374èƒŒå…‰é»˜è®¤æ˜ å°„åˆå§‹åŒ–ï¼Œå¹¶åœ¨çœŸå®UFSæ ¹å·è¡¥é½æ ‡å‡†åŒ¹é…å±æ€§ï¼›å®Œæ•´å†…æ ¸å’Œè¿è¡Œæ—¶å·²ç¼–è¯‘ï¼Œç•Œé¢æ¢å¤å¾…è®¾å¤‡åé¦ˆã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services85-backlight-startup.md)
-- `source`: [å®Œæ•´å†…æ ¸ä¸åŒ¹é…è¿è¡Œæ—¶å·²ç¼–è¯‘ï¼Œ56MiB OSå·®é‡å®‰è£…å®Œæˆï¼›ä¸´æ—¶å¯åŠ¨Sending 2.341s/Booting 10.177så‡OKAYï¼Œå®é™…å¤–è®¾æ•ˆæœå¾…ç¡®è®¤ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services88-native-peripherals.md)
-- `source`: [services92 completed timed REC capture after 72 MiB OS update. User confirms brightness adjustment works; native IOHID report device now opens. Wi-Fi remains unavailable to user, no association or PCM StartIO observed; no BV/OOM error in this capture. Source repairs and remaining interface faults recorded separately.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services92-peripherals-latency.md)
-
-## è¾“å…¥ {#input}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- Pong live Android DTã€NothingOSS SM8475æºç ä¸åŒ¹é…22H374 restore
-
-### é…ç½®
-
-- board.tomlã€pong\_ipados18\_defconfig ä¸å¯¹åº”æ¿çº§é…ç½®
-
-### æ“ä½œæ­¥éª¤
-
-- Goodix Berlin-Dï¼ŒPM8350å®ä½“æŒ‰é”®è½¬HID/åŸç”ŸéŸ³é‡æ§åˆ¶ã€‚
-
-### å¼€å‘ç»éªŒ
-
-- services83å·²æœ‰çœŸå®éŸ³é‡æŒ‰ä¸‹/é‡Šæ”¾ä¸å…±äº«å¢ç›Šæ›´æ–°ï¼›services84å°†å¾…ç¡®è®¤è¾¹æ²¿çš„å»æŠ–è¯»å–ç¼©çŸ­ä¸º8msï¼Œå›é€€è½®è¯¢16msã€‚
-- services86å®ä½“gainæ˜¾ç¤ºç‹¬ç«‹çŸ­æš‚HUDï¼Œè¾¾åˆ°ä¸Šä¸‹é™åœæ­¢é‡å¤ï¼Œä¿ç•™PMIC transitionæ¥æºã€‚
-- services88åˆ é™¤notifyç›´æ”¹å¢ç›Š/HUDï¼Œå®ä½“éŸ³é‡é”®ç»æ ‡å‡†é”®ç›˜/ConsumeræŠ¥å‘Šè¿›å…¥åŸç”ŸHID parserï¼›ç”µæºä¸è§¦æ§è·¯å¾„ä¿ç•™ã€‚
-- ç”¨æˆ·ç¡®è®¤services112ç³»ç»Ÿè¾“å…¥æ³•æ­£å¸¸ï¼›è¯¥ç»“è®ºä¸ç­‰äºéŸ³é‡é”®å·²éªŒè¯ã€‚services113ä¿ç•™åŸè¾“å…¥æ³•å’ŒæŒ‰é”®å®ç°ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- åœ¨è®¾å¤‡ä¸Šè§‚å¯Ÿè¯¥æ¥å£çš„å®é™…å·¥ä½œç»“æœå¹¶ä¿å­˜å¯¹åº”æ—¥å¿—
-
-### å½“å‰èŒƒå›´
-
-- çŸ­æŒ‰å’ŒéŸ³é¢‘è”åŠ¨éœ€è®¾å¤‡ç¡®è®¤ã€‚
-
-### ä¸‹ä¸€æ­¥
-
-- è¯»å–æœ¬è½®å¯åŠ¨æ—¥å¿—å¹¶ç»§ç»­å®Œæˆæ¿çº§æ¥å£
-
-### è¯æ®
-
-- `source`: [services132 keeps native HID and the PCM/control lock split, no panic in this capture. services133 preserves those changes; no new user confirmation of wake/volume behavior.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services133-parity-audio-usb.md)
-- `source`: [services109 REC: ADSP stage9 ENOMEM removed physical audio/battery sources, SBRenderer Neutrino abort follows refused Metal connection, keyboard list persisted but not shown. services110 early PAS/bounce allocation, 10 isolated GPU client scopes and native TextInput refresh compiled; device effects unverified. Timed restart stays off.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services110-adsp-poster-textinput.md)
-- `source`: [Native audio plugin-ID AudioValueTranslation and prts/rtcf target corrected; Consumer-only volume HID and missing keyboard defaults built. Wi-Fi retained; audible output and keyboard device result pending. Timed restart disabled by latest user request.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services109-audio-plugin-keyboard.md)
-- `source`: [æŒ‰é”®å…¥å£ä¸ç”¨æˆ·æ€/HIDé“¾è·¯ç¼–è¯‘é€šè¿‡ï¼ŒåŠ¨ä½œæ•ˆæœæœªå®æœºç¡®è®¤ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services74-source-audit.md)
-- `source`: [åŸºäºservices81æ—¥å¿—çš„æ¿çº§ä¸è¿è¡Œæ—¶å®é™…ä¿®è¡¥å·²å®Œæ•´ç¼–è¯‘ï¼›è®¾å¤‡æ•ˆæœå¾…ç¡®è®¤ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services82-runtime-performance.md)
-- `source`: [æŒ‰å®˜æ–¹å››ä»½æ–‡æ¡£æ ¸å¯¹ä¼ è¾“ã€æœåŠ¡å’ŒDarwin24æ¥å£ï¼Œå®é™…ä¿®è¡¥å·²å®Œæ•´ç¼–è¯‘ï¼Œè®¾å¤‡ç»“æœå¾…ç¡®è®¤ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services83-official-peripherals.md)
-- `source`: [æœ¬è½®æ¿çº§æ¥å£ã€æŒ‰é”®å»æŠ–ã€éŸ³é¢‘æ’ä»¶å’Œæ˜¾ç¤ºèµ„æºå¤ç”¨å·²å®Œæ•´ç¼–è¯‘ï¼Œå®é™…åŠŸèƒ½æ•ˆæœå¾…è®¾å¤‡åé¦ˆã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services84-peripheral-interfaces.md)
-- `source`: [å®Œæ•´å†…æ ¸ä¸åŒ¹é…è¿è¡Œæ—¶å·²ç¼–è¯‘ï¼Œ56MiB OSå·®é‡å®‰è£…å®Œæˆï¼›ä¸´æ—¶å¯åŠ¨Sending 2.341s/Booting 10.177så‡OKAYï¼Œå®é™…å¤–è®¾æ•ˆæœå¾…ç¡®è®¤ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services88-native-peripherals.md)
-- `source`: [services92 completed timed REC capture after 72 MiB OS update. User confirms brightness adjustment works; native IOHID report device now opens. Wi-Fi remains unavailable to user, no association or PCM StartIO observed; no BV/OOM error in this capture. Source repairs and remaining interface faults recorded separately.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services92-peripherals-latency.md)
-- `source`: [services94: 72 MiB OS update and temporary boot completed; timed REC captured. QCA6490 registered en0 and scanned 19 BSS with Pong firmware; Settings/association remain unconfirmed. Native HID and physical audio ASPL registered; no button press or PCM StartIO in this capture. Brightness repair retained.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services94-native-volume-wlan.md)
-- `source`: [services94 REC shows AppleUserHIDEventDriver waiting about 120 seconds before kernel HID fallback. services95 adds an exact Pong SPMI volume-key personality without IOMatchDefer, retaining native Consumer reports and stock HID rules. Prelink boot image built from the completed Darwin24 kernel; device result pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services95-hid-driverkit-wait.md)
-
-## GPU {#gpu}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- Pong live Android DTã€NothingOSS SM8475æºç ä¸åŒ¹é…22H374 restore
-
-### é…ç½®
-
-- board.tomlã€pong\_ipados18\_defconfig ä¸å¯¹åº”æ¿çº§é…ç½®
-
-### æ“ä½œæ­¥éª¤
-
-- SM8475 A730ã€å®é™…å›ºä»¶ã€SMMUã€Turnipä¸22H374 Metal ABIã€‚
-
-### å¼€å‘ç»éªŒ
-
-- services89æ¡Œé¢åå‡ºç°BV opcode faultï¼ˆ0x2000/0x70970001ï¼‰ï¼›services90æŒ‰Nothing gen7ä¸Linux a7xxè¡¥é½IB1LISTèµ·æ­¢æ ‡è®°ï¼Œä¿ç•™fenceã€åŒæ­¥å’Œæ•…éšœBOæ‰€æœ‰æƒï¼Œç¼–è¯‘é€šè¿‡ï¼Œæ˜¯å¦æ¶ˆé™¤æ•…éšœå¾…ç¡®è®¤ã€‚
-- services81å·²æœ‰å®é™…GPU scanoutå®Œæˆè®°å½•ï¼›ä¸€æ®µæ—¥å¿—ä¸º49å¸§/7873msï¼Œé©±åŠ¨çº¦55ms/å¸§ã€‚
-- services82é…å¥—å†…æ ¸ä¸Metalå‰ç«¯ä½¿ç”¨8é¡¹æºæ˜ å°„/å¯¼å…¥ç¼“å­˜å’Œç‹¬ç«‹source\_idï¼Œä¿ç•™å®é™…fenceå’ŒDMAéš”ç¦»ï¼›å·²ç¼–è¯‘ã€‚
-- services86ä¸ºscanoutå»ºç«‹ç‹¬ç«‹Vulkanä¸Šä¸‹æ–‡ï¼Œç¼©å°ç¼“å­˜ç»´æŠ¤èŒƒå›´ï¼ŒçœŸå®fenceå’Œé”™è¯¯ä¿ç•™ç­–ç•¥ä¸å˜ã€‚
-- services86ç‹¬ç«‹Vulkan deviceä¸Turnipå…¨å±€dwè¿æ¥å†²çªï¼Œå¯¼è‡´backboarddç©ºæŒ‡é’ˆå´©æºƒï¼›services87æ’¤é”€è¯¥è·¯å¾„ï¼Œå¤ç”¨å•ä¸€çœŸå®è®¾å¤‡/ç‹¬ç«‹queueã€‚
-- services113: actual compiled NativeAdrenoUserClient now allocates stable 128-entry chunks on demand; preserves BO/queue/fence ownership. Device refusal reason and original status retained. Wallpaper outcome pending.
-- drivers/PongAdrenoã€drivers/PongMetalã€drivers/AdrenoMetal æ”¹ä¸ºç‹¬ç«‹ submoduleï¼ˆpong-adrenoã€pong-metalã€pong-adreno-metalï¼‰ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- åœ¨è®¾å¤‡ä¸Šè§‚å¯Ÿè¯¥æ¥å£çš„å®é™…å·¥ä½œç»“æœå¹¶ä¿å­˜å¯¹åº”æ—¥å¿—
-
-### å½“å‰èŒƒå›´
-
-- æœªè¿›è¡Œæ€§èƒ½åŸºå‡†ï¼›å°šæœªå–å¾—services82è®¾å¤‡å¸§ç‡æˆ–ç¨³å®šæ€§ç»“æœã€‚
-
-### ä¸‹ä¸€æ­¥
-
-- è¯»å–æœ¬è½®å¯åŠ¨æ—¥å¿—å¹¶ç»§ç»­å®Œæˆæ¿çº§æ¥å£
-
-### è¯æ®
-
-- `source`: [services134 has global \* discovery and real Vulkan device, GPU scanout and1030 actual completed command buffers at60s, mean18.9ms. services135 retains global ABI1/A730/22H374 and fills two missing SPI limits from actual runtime capabilities. New build completed; no fabricated family/core capabilities.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services135-codecs-usb-global-metal.md)
-- `source`: [services133 compiled: adapted 88604d0/278333f BGRA opaque GPU scanout, bounded contiguous BO fallback, frame/format accounting and resumable idle priming to A730/22H374 ABI1; preserved source retirement and real fences. Device effects pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services133-parity-audio-usb.md)
-- `source`: [services128 preserves working ABI1/bridge/Turnip and merges overlapping same-phase CPU maintenance ranges; does not skip coherency or fence retirement. Device performance pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services128-speaker-identity-usb.md)
-- `source`: [services125 REC: actual GPU copy completion, no retained three-refusal exit; high optional-service churn and 8-18fps driver stats. services126 builds IRQ sleep-race fix, preserves ABI1 and scanout2 source reuse; throttles confirmed respawn storms, reduces broad debug logging. Performance improvement unconfirmed.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services126-audio-package-latency.md)
-- `source`: [services124 REC confirms real scanout worker and completed GPU copies. After power-key sleep/wake, three kNoResource frames stop the old worker; user reports flicker.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services125-wake-scanout-usb.md)
-- `source`: [services125 kernel/plugin compile completed: bounded retained source mappings and private scanout wire2 generations enable actual three-source import reuse; no-submission pressure backoff/recovery preserves genuine DMA quarantine. BO/submit ABI1 retained. OS install complete, Data/SystemOS retained; services125 temporary Fastboot Sending 2.333s / Booting 10.129s OKAY. Wake flicker result pending. Native Apple USB still lacks board device-controller backend; actual Pong eUSB2/repeater/SID0 inputs captured, not marked functional.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services125-wake-scanout-usb.md)
-- `source`: [services123 REC: native CP/firmware/IRQ and backboardd Metal creation succeeded, boot policy scanout=0; zero framebuffer swaps, no new panic or late process snapshots. User reports no desktop/freeze. VM-backed BO regression suspected, precise blocked stack unavailable.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services124-scanout-startup.md)
-- `source`: [services124 restores services122 wired BO/client-view ownership and retains its bounded shared-ring retirement fixes. Existing compatible services123 Metal bundle retained. Darwin24 kernel and prelinked image built. services124 temporary Fastboot Sending 2.337s / Booting 10.176s OKAY, GPU scanout=1 and 128MiB pool. Existing OS/Data retained; actual first-frame and scanout completion pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services124-scanout-startup.md)
-- `source`: [services122 ç”¨æˆ·ç¡®è®¤æ¡Œé¢å¯å¯åŠ¨ï¼Œä½†è¾“å…¥æ…¢/å¯èƒ½å†»ç»“ï¼›REC å‘ç° backboardd repeated texture OutOfMemory\(Device\)ï¼Œæœªè¯å® kbd è‡ªèº«å´©æºƒã€‚services123 ä¿ç•™ ABI1ï¼Œæ”¹ç”¨å…±äº« VM-backed BO descriptorã€ç§»æ¤ bounded IOSurface reuse/pressure reclamationã€MTL object interfaces å’Œ 22H374 UUID-qualified 8-bit compositor policyã€‚Darwin24 kernel + final 22H374 runtime compiled/linked. OS install complete, Data/SystemOS retained; Fastboot services123 Sending 2.332s / Booting 10.176s OKAY. No automatic reboot. Keyboard responsiveness/freeze fix remains unconfirmed on device.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services123-keyboard-gpu-memory.md)
+- services86æ˜¾ç¤ºæœåŠ¡è¿ç»­SIGSEGVå¼•å‘SpringBoard/replicatordé€€å‡ºï¼›services87ä¿®å¤GPUè¿æ¥æ‰€æœ‰æƒå›é€€ï¼Œæ¡ŒéÃH‹\$0HƒÄ _ÃH‰\$WHƒì ‹ÚE3ÀH‹QH‹ùèíL ‰XH‹OH…ÉtH‰ëH‰GH‰GH‹\$0HƒÄ _ÃÌH‰\$WHƒì H‹ùH…Òt$H‹Zë‹SH‹ÏH‹èšÿÿÿH…ÛuíH‹\$0HƒÄ _Ãèù‚ıÿÌH‰\$H‰l$H‰t$WHƒì 3ÀA‹èH‹ÚH‹ùE…ÉtH…ÒuHğ_" H…ÛtH‹Ëèëø D‹ÀH°  H‹Óè)ÔüÿH‹\$0H‹t$@‰¯,  H‹l$8HƒÄ _ÃÌÌH‰\$H‰l$H‰t$WHƒì 3ÀA‹èH‹ÚH‹ùE…ÉtH…ÒuH„_" H…ÛtH‹Ëèø D‹ÀH   H‹Óè½ÓüÿH‹\$0H‹t$@‰¯¸  H‹l$8HƒÄ _ÃÌÌH‰‹ ÃÌÌÌÌÌÌÌÌHÙ‚ ÃÌÌÌÌÌÌÌÌ‹h  ÃÌÌÌÌÌÌÌÌÌH‰\$WHƒì H‹H‹ùH‹˜  H‹ËèUq H‹ÏÿÓH‹È3ÀH…Ét‹„  H‹\$0HƒÄ _ÃÌH‰\$H‰t$WHƒì 3ö95±¼' t%è2zÿÿH‹øH‹H‹YXH‹Ëèq H‹ÏÿÓ…Àt¾   H‹\$0‹ÆH‹t$8HƒÄ _Ã3À9œ  t9Ì  u¸   ÃÌÌÌÌÌÌÌÌ@USVWATAUAVAWHl$áHì˜   H‹«& H3ÄH‰E3ÿE‹áI‹ØL‹òL‹ùH9¹À  u3Òèƒ  I‹—À  E3ÀI‹Îè!°ıÿI‹NL‹èÿ¼2 HM¿è£ä A‹·(  ¹øÿÿÿ+M¿EÇfsØf~ÂÑ‰UÏóEç‰Uçƒşÿ…ê   I‹‡°  A‹·,  9xğ„Ó   ‹MÓH‹EÇHÁè +ÈI‹MÇóE×‰MÏH‹˜  ‰M×H‹Ë‰UßèØo I‹ÖI‹ÏÿÓH‰E·H…À„5  »   I‹Î‹Óè@°ıÿ9=
+¿' uH¿' è(b ‰ö¾' I‹H‹X`H‹Ëè‹o ‹¿' I‹ÎÿÓI‹I‹Ÿ°  H‹¸Ğ   H‹Ïègo D‹CğLM×H‹ÓÇD$ %€  I‹Îÿ×I‹H‹XPH‹Ëè@o H‹U·I‹ÎÿÓ3ÿ¸şÿÿÿHMÇD‹À‹Ğÿ=Ô) 9=w¾' uHn¾' è•a Ç_¾'    D‹ˆ¾' HUÇE‹ÈI‹Îè™èşÿƒËÿHMÇD‹Ã‹Óÿ÷Ó) 9=1¾' uH(¾' èOa Ç¾'    D‹N¾' HUÇE‹ÈI‹ÎèSèşÿD‹ÃHMÇ‹Óÿ´Ó) ƒşÿtxAöÄur9=ã½' uHÚ½' èa ÇË½'    ƒ=LÀ' uI‹À  ‹ÖH‹Iÿ—0 ·ğºî‹ÖHM×èQ•ıÿL‹EßHUÇI‹NÿÑ) HÄÍ HM×H‰E×è7hıÿ(EçHM÷ºşÿÿÿfE÷D‹ÂÿÓ) 9=¹' t[(E÷fE×èwÿÿA‹ÜH‹ğƒãH‹H‹¹  H‹ÏèÏm A‹  LE×‰L$(D‹ËA‹  I‹Ö‰L$ H‹Îÿ×3ÿ…À…ß   ƒËÿ9=ó¼' uHê¼' è` ÇÛ¼'    L‹„½' HUçI‹NÿFĞ) Hƒe· HE·AÁìLEçAƒäH‰D$ E‹Ìº   I‹ÎèxÜ 9=–¼' uH¼' è´_ Ç~¼'    D‹³¼' HUçD‹¬¼' I‹Îè´æşÿD‹ÃHMç‹ÓÿÒ) 9=O¼' uHF¼' èm_ Ç7¼'    D‹\¼' HUçD‹U¼' I‹ÎèmæşÿM…ítE3ÀI‹ÕI‹Îèb¬ıÿH‹MH3Ìèa HÄ˜   A_A^A]A\_^[]Ãè}ıÿÌÌÌÌÌH‹ÄH‰XH‰hH‰pWAVAWHƒì@ƒ=ù·'  I‹èL‹úL‹ñtYA ó@ØèhuÿÿI‹ÎH‹ğH‹èê^şÿH‹‹˜  3ÿ…À@”Çè*l D‹ÏÇD$(   ƒd$  LD$0I‹×H‹Îÿ“˜  …À…“   ƒ=V»'  uHM»' èt^ Ç>»'    D‹g»' H‹ÕD‹i»' I‹ÏèuåşÿƒÊÿH‹ÍD‹ÂÿÖĞ) Aƒ¾è    t
+Aƒ¾   t8ƒ=ûº'  uHòº' è^ Çãº'    D‹»' H‹ÕD‹şº' I‹ÏèåşÿH‹\$`H‹l$hH‹t$pHƒÄ@A_A^_ÃÌ@SVWHƒì@H‹©¥& H3ÄH‰D$8H‹ùI‹ØHL$ H‹òèvß A¸øÿÿÿH‹ÖD+D$ H‹ÏD$(fsØf~ÀAÀLD$(‰D$0è“ÑÿÿH‹L$8H3Ìèæ_ HƒÄ@_^[ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì I‹ØH‹úH‹ñèƒùÿÿ…ÀuL‹ÃH‹×H‹Îè1Óÿÿë3ƒ=ø¹'  uHï¹' è] Çà¹'    L‹éº' H‹ÓH‹OÿLÍ) H‹\$0H‹t$8HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌ@UVWAVAWH‹ìHƒì@HÇEèşÿÿÿH‰\$pM‹ğL‹úH‹ùèÖmıÿH‹ğH…Àu¹@ €è+üÿÌH‹ H‹XH‹Ëèj H‹ÎÿÓHƒÀH‰EàE‹ÇHUàI‹Îè¸TÿÿH‹UàHMğè¿” ƒe8 LE8HËƒ HMğè¿ …Àt%D‹M8A¸   H‹ÏE…Ét	Híƒ ëE3É3Òè÷ÿÿƒe@ LE@Hêƒ HMğèÅ¾ …Àt"D‹M@E3ÀH‹ÏE…Ét	H„ ëE3É3ÒèãöÿÿèmıÿH‹ğH…Àu¹@ €èD*üÿÌH‹ H‹XH‹Ëè8i H‹ÎÿÓHƒÀH‰EHE3ÉLEHHáƒ HMğè$• …ÀtH‹EHƒxğ tH‹Èèjˆ …À~‰‡  H‹EHHpèAƒÎÿA‹ÆğÁFAÆ…ÀH‹>H‹H‹XH‹ËèÇh H‹ÖH‹ÏÿÓHMğè” H‹uàA‹ÆğÁFøAÆ…ÀH‹~èH‹H‹XH‹Ëèh HVèH‹ÏÿÓ3ÀH‹\$pHƒÄ@A_A^_^]ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì BàH‹ù©÷ÿÿÿtè<ÚıÿëH‹H‹˜8  H‹Ëè4h H‹ÏÿÓH‹\$0HƒÄ _ÃH‰\$WHƒì H‹ùèŠ]şÿH‹H‹˜8  H‹Ëè h H‹ÏÿÓH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$L‰D$WHƒì ‹±è   ‹úH‹ÙèŒöÿÿ…Àt
+Çƒè      L‹D$@‹×H‹ËèïÚÿÿ‰³è   H‹\$0H‹t$8HƒÄ _ÃÌÌÌÌÌÌÌÌÌH‹ÄWHì€   HÇ@ÈşÿÿÿH‰XH‰pH‹Æ¡& H3ÄH‰D$xH‹ñH‹‰˜  H…Ét!E3ÉE3ÀAQH‹I@ÿ3Ï) Hƒ¦˜   éÉ  Hƒ¾@   uH–0  3Éè. ¹Ø.  èeıÿH‰D$XH…ÀtbL‹¨  L‹–   L‹°  H–X  L†0  ‹,  ‰L$H‹  ‰L$@H‰T$8L‰L$0L‰T$(L‰\$ D‹(  H‹ÖH‹ÈèÁïÿÿH‹Èë3ÉH‰˜  ‹†   ‰Ğ.  WÀóD$hHT$hH‹N@ÿ«Î) H‹¾˜  H‹H‹˜   H‹ËèVf ƒd$0 ‹†   ‰D$(Hƒd$  D‹L$tD‹D$hH‹ÖH‹ÏÿÓ…ÀuHƒ¦˜   é§   ƒ¾    t<H‹¾˜  H‹H‹˜  H‹Ëèüe H‹ÏÿÓH‹ĞHÉ‘& è¸«şÿH…Àt
+Ç€P     Hƒd$X Hƒd$` H‹˜  HT$XH‹I@ÿóÍ) HT$XH‹˜  èÖ¥ ƒ¾$   t&H‹¾˜  H‹H‹˜  H‹Ëè„e H‹ÏÿÓH‹ÈèïZşÿƒ¾    tÿ$Ë) ƒ¦    H‹L$xH3ÌèPZ Lœ$€   I‹[I‹s I‹ã_ÃÌÌÌÌÌÌÌÌÌÌÌ@SHƒì H‹Ùè"şıÿ3ÒH‹Ëè    H‹K@3ÒDBÿøÌ) H‹K@HƒÄ [Hÿ%˜Æ) H‹ÄWHƒìPHÇ@ÈşÿÿÿH‰XH‰hH‰p H‹êH‹ñH‹¹À  H…ÿtH‹H‹XH‹Ëè¿d º   H‹ÏÿÓ¹   è3cıÿH‰D$`H…ÀtHƒ` H‰u H‰H‰†À  H‹ÖHL$(èÚ‹ıÿH…íu,¹  èJcıÿH‹øLH3ÒA¸   H‹L$0ÿ¨& Ç  ëGLD$`º   H‹MÿŒ( ·\$`   ècıÿH‹øLHD‹Ã3ÒH‹Mÿ]& ¸   f‰f‰_H‹À  H‹Ïÿ1& H‹ĞH‹ËèÖ˜ıÿH‹ÏèÎbıÿHL$(èßŒıÿH‹\$hH‹l$pH‹t$xHƒÄP_ÃÌÌ@SHƒì H‹Ù‰‘(  H‹I@H…Ét3ÒDBÿˆË) H‹K@ÿ.Å) HƒÄ [ÃÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì H‹ùè­ÿÿÿH‹O@ÿ¯Ç) H‹ÈèïÚıÿH‹ğH…Àt"H‹_@H‹ÏèoRşÿH‹N@L‹ËD·Àº  ÿ-Ë) H‹\$0H‹t$8HƒÄ _ÃÌH‹ÄH‰HVWAVHƒì0HÇ@ØşÿÿÿH‰XH‰hH‹ùè±¯ıÿHe H‰H·ü   3íH‰.H‰nH‰¯  è~fıÿL‹ğH…Àu¹@ €è¼#üÿÌH‹ H‹XH‹Ëè°b I‹ÎÿÓHƒÀH‰‡  èGfıÿL‹ğH…Àu¹@ €è…#üÿÌH‹ H‹XH‹Ëèyb I‹ÎÿÓHƒÀH‰‡   èfıÿL‹ğH…Àu¹@ €èN#üÿÌH‹ H‹XH‹ËèBb I‹ÎÿÓHƒÀH‰‡0  H@  è‚2 H‹ÎÿqÇ) H‰¯ì   ‰¯ô   ‰¯<  Ç‡(     H‰l$PH‹ÅH‰‡  Ç‡è      Ç‡ø      H‹ÇH‹\$XH‹l$`HƒÄ0A^_^ÃÌÌÌH‹ÄAVHƒì0HÇ@èşÿÿÿH‰XH‰pH‰xL‹ñH~ H‰HÁ@  è.2 I‹¶0  ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëèfa HVèH‹ÏÿÓI‹¶   ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëè4a HVèH‹ÏÿÓI‹¶  ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëèa HVèH‹ÏÿÓI‹ÎH‹\$@H‹t$HH‹|$PHƒÄ0A^émşÿÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùèüşÿÿ@öÇtH‹Ë@öÇuè˜_ıÿë
+ºP  è|òûÿH‹ÃH‹\$0HƒÄ _ÃÌÌH‰\$WHƒì 3ÛH‹ùH…ÉtRH9Y@tL‹Ã…Ò•À‰<  HÁ@  è%6 ‹ÃH‰Ÿ  H‹H‰\$0H‹˜Ø  H‹Ëè=` H‹ÏH‹ÃH‹\$8HƒÄ _Hÿàè¡pıÿÌH‹ÄH‰XH‰hH‰pH‰x ATAVAWHƒì 3ÛE‹ùI‹èH‹òH‹ùH…É„µ   H9Y@„«   H…ÒÇ<     L%vM" IDôH…öu‹ÃëH‹Îèiæ D‹ÀH  H‹Öè§ÁüÿH…íIDìH…ít
+H‹ÍèCæ ‹ØD‹ÃH   H‹ÕèÁüÿH‹ÏD‰¿(  è<  H‹H‹˜Ø  H‹Ëèb_ H‹ÏH‹ÃH‹\$@H‹l$HH‹t$PH‹|$XHƒÄ A_A^A\Hÿàè²oıÿÌÌH‰\$H‰l$H‰t$WHƒì 3ÀA‹èH‹ùH…É„   H9A@„ƒ   H9âÇ' ttH…ÒÇ<     HŒL" HEÚH…ÛtH‹Ëèƒå D‹ÀH0  H‹ÓèÁÀüÿH‹Ï‰¯8  è  H‹H‹˜Ø  H‹Ëè¥^ H‹ÏH‹ÃH‹\$0H‹l$8H‹t$@HƒÄ _HÿàèÿnıÿÌèùnıÿÌÌÌÌÌÌÌÌÌH‰ ÃÌÌÌÌÌÌÌÌH™z ÃÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì H‹ÙH‹‰    H…ÉuH‹K@ÿxÂ) H‹Èè¸ÕıÿH…À„‚   H‹‹    H‹{@H…ÉuH‹ÏÿNÂ) H‹ÈèÕıÿH‹ËH‹ğèMşÿH‹N@L‹ÏLcÀº   ÿ¾¿) H‹‹    H‹s@H…ÉuH‹ÎÿÂ) H‹ÈèMÕıÿH‹ËH‹øèÖLşÿH‹O@L‹ÎLcÀº   ÿ}¿) H‹\$0H‹t$8HƒÄ _ÃÌÌÌÌÌH‹ÄUATAUAVAWH¨¨øÿÿHì0  HÇEˆşÿÿÿH‰XH‰pH‰x H‹³—& H3ÄH‰…   L‹ñE3íE‹åD‰l$PH…ÉA‹ÅtH‹A@H…ÀuèmıÿÌ‹‰<  ƒé„l  ƒù…S  L9-åÅ' „F  è¢`ıÿH‹øH…Àu¹@ €èàüÿÌH‹ H‹XH‹ËèÔ\ H‹ÏÿÓHƒÀH‰D$hHT$hI‹ÎèÜıÿè``ıÿH‹øH…Àu¹@ €èüÿÌH‹ H‹XH‹Ëè’\ H‹ÏÿÓHƒÀH‰D$`I‹0  ‹Ağ÷ØHÒH#ÑL‰l$0A‹†8  ‰D$(H‰T$ L‹L$hM‹ÆHT$`H‹-Å' èüy …Àt^H‹T$hH…Òu¹@ €è(üÿÌH‹L$`èE© …Àt;H‹T$`I‹ÎèèRşÿE3Éº¹   EAI‹N@ÿöÃ) I‹H‹˜à  H‹Ëèè[ I‹ÎÿÓL‹|$`ƒÎÿ‹ÆğAÁGøÆ…ÀI‹èH‹H‹XH‹Ëè¹[ IWèH‹ÏÿÓL‹|$héÆ  èL_ıÿH‹øH…Àu¹@ €èŠüÿÌH‹ H‹XH‹Ëè~[ H‹ÏÿÓHƒÀH‰D$PHT$PI‹ÎèGÛıÿH‹D$PƒÎÿD9hğ„Õ  L‰l$@L‰l$8HÇD$0   H   H‰L$(L‰l$ E3ÉE3À3ÒH‹ÈèU} H•   HL$XètLıÿHL$XèA  HL$XèK  H‹D$XD9hğu
+HL$Pèş¾üÿH| HL$pè9LıÿH‹T$pH‹L$Pè…¬ H…À„Ø   H+D$PHÑø…ÀˆÈ   I‹H‹˜è  H‹Ëè–Z HT$PI‹ÎÿÓ…À…¤   I‹ÎèôOşÿL‹t$pƒÎÿ‹ÆğAÁFøÆ…ÀI‹~èH‹H‹XH‹ËèRZ IVèH‹ÏÿÓL‹t$X‹ÆğAÁFøÆ…ÀI‹~èH‹H‹XH‹Ëè"Z IVèH‹ÏÿÓL‹t$P‹ÆğAÁFøÆ…ÀT  I‹~èH‹H‹XH‹ËèîY IVèH‹ÏÿÓé3  L‹|$p‹ÆğAÁGøÆ…ÀI‹èH‹H‹XH‹ËèºY IWèH‹ÏÿÓL‹|$X‹ÆğAÁGøÆ…ÀI‹èH‹H‹XH‹ËèŠY IWèH‹ÏÿÓH‹D$PI‹–   ‹Jğ÷ÙMÉL#ÊI‹–  ‹Jğ÷ÙMÀL#ÂA¿   D‰|$@D‰l$8L‰l$0L‰L$(A‹(  ‰L$ L‹ÈA‹×HMèĞR HMè` I;Çu5HT$xHMèb E‹çH‹H…Òu¹@ €èîüÿÌH‹L$Pè¦ …ÀtEŠïE„çt2L‹d$x‹ÆğAÁD$øÆ…ÀI‹|$èH‹H‹XH‹Ëè³X IT$èH‹ÏÿÓE„ítwHU€HMè£a H‹I‹ÎècOşÿL‹e€‹ÆğAÁD$øÆ…ÀI‹|$èH‹H‹XH‹ËècX IT$èH‹ÏÿÓE3ÉM‹Çº¹   I‹N@ÿ@À) I‹H‹˜à  H‹Ëè2X I‹ÎÿÓI‹N@ÿo¼) H‹Èè¯ÏıÿH…Àt(I‹N@ÿX¼) H‹Èè˜ÏıÿA¹  E3À3ÒH‹H@ÿË») HMèqU L‹|$P‹ÆğAÁGøÆ…ÀI‹èH‹H‹XH‹Ëè¾W IWèH‹ÏÿÓI‹Îè%MşÿH‹   H3ÌèšL Lœ$0  I‹[8I‹s@I‹{HI‹ãA_A^A]A\]ÃÌÌÌÌÌÌÌÌÌ@SHƒì H‹ÙèZÉıÿH‹Ëè
+Jşÿ…Àtÿ½) ƒ£ì    A¹  ƒ£ô    E3Àƒ£ğ    3ÒH‹K@HƒÄ [Hÿ% ») H‰\$WHƒì@3ÛH‹ùH…É„   H9Y@„†   ‹  KƒÀÇD$0'   ;Á‰\$(‰\$ LÁE3ÉE3À‰‡è   3ÒH‹ÏèëLşÿ9Ÿ<  t8H‹O@HŸü   H‹Óÿë¾) ‹‡  H‹Ó+‡è   H‹Ï‰è6”ıÿH‹\$PHƒÄ@_ÃHü   ÿÒ») ëæèófıÿÌÌÌH‹ÄUVWATAUAVAWH‹ìHì€   HÇEÈşÿÿÿH‰X H‹­& H3ÄH‰EğD‰M¸M‹àL‹òH‹ñ¹   YÿE…ÉtD‹ûëE3ÿD9}`DEùƒ=m¥'  uHd¥' è‹H ‰Y¥' ‹‡¥' ‰E°A$óEĞè_ÿÿH‹øH‹H‹™x  H‹ËèĞU HE°H‰D$(D‰|$ L‹ÎLEĞI‹ÖH‹ÏÿÓ3ÿ…À„  D‹ïH†@  H…À„¼   H9x„²   9¾ø   t‹<  ƒéuDoA‹D$A$™+ÂÑøD‹ø‹†  ™+ÂÑøD+øA‹D$AD$™+ÂÑøD‹à‹†  ™+ÂÑøD+à9}¸t+èH^ÿÿH‹øH‹H‹™Ø  H‹ËèU H‹ÏÿÓ3ÿ…ÀtAÿÇAÿÄM…öL‹ÇtM‹F‰|$(D‰d$ E‹ÏA‹ÕH‹H  è  é6  I‹H‹X`H‹ËèËT ‹U°I‹ÎÿÓD‹ø¾   ‹ÖI‹Îè=•ıÿD‹èI‹H‹YHH‹ËèŸT VI‹ÎÿÓH‰EÀA$óEà^ıD‹ÃAƒÌÿA‹ÔHMàÿ¹) D‹Ã3ÒHMàÿ¿¹) 9}¸tD‹Æ‹ÖHMàÿ«¹) Htu HM¸è§EıÿH‹]¸‹{ğI‹H‹°Ğ   H‹Îè%T ÇD$ %   LMàD‹ÇH‹ÓI‹ÎÿÖH‹u¸A‹ÄğÁFøAÄ…ÀH‹~èH‹H‹XH‹ËèçS HVèH‹ÏÿÓI‹H‹X`H‹ËèÏS A‹×I‹ÎÿÓA‹ÕI‹ÎèH”ıÿI‹H‹XPH‹Ëè­S H‹UÀI‹ÎÿÓH‹MğH3Ìè”H H‹œ$Ø   HÄ€   A_A^A]A\_^]ÃÌÌÌÌÌÌÌÌÌ@VWAVHƒì0HÇD$ şÿÿÿH‰\$PH‰l$XL‹òH‹éèùVıÿH‹øH…Àu¹@ €è7üÿÌH‹ H‹XH‹Ëè+S H‹ÏÿÓHXH‰\$`¿ ñ  ‹Ïè]nıÿH…ÀtD‹ÇH‹ĞHL$`èHHıÿH‹\$`èVıÿH‹ğH…Àu¹@ €èÜüÿÌH‹ H‹xH‹ÏèĞR H‹Îÿ×HƒÀH‰D$hL‹ËM‹Hùs HL$hèÇFıÿA¹0   E3ÀH‹\$hH‹ÓH‹Íè:ÚıÿHsèƒÍÿ‹ÅğÁFÅ…ÀH‹>H‹H‹XH‹ËèkR H‹ÖH‹ÏÿÓH‹t$`‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹Ëè=R HVèH‹ÏÿÓ3ÀH‹\$PH‹l$XHƒÄ0A^_^ÃÌÌÌÌÌÌÌÌÌÌÌ@VWAVHƒì@HÇD$ şÿÿÿH‰\$`H‰l$xI‹èL‹òH‹ùè–UıÿH‹ğH…Àu¹@ €èÔüÿÌH‹ H‹XH‹ËèÈQ H‹ÎÿÓHƒÀH‰D$pE‹ÆHT$pH‹Íèv<ÿÿH‹T$pHL$(è{| èAUıÿH‹ğH…Àu¹@ €èüÿÌH‹ H‹XH‹ËèsQ H‹ÎÿÓHƒÀH‰D$hE3ÉLD$hH²r HL$(è\} …ÀtWH‹L$hƒyğ tLè¤p …Àt8ƒètƒèt	ƒøu4‹Ğë'3ÒDBH‹Ïèßñÿÿë A¹   E3À3ÒH‹ÏèÚğÿÿë3ÒH‹ÏèbğÿÿH‹t$hƒÍÿ‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹ËèÉP HVèH‹ÏÿÓHL$(è| H‹t$p‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹ËèP HVèH‹ÏÿÓ3ÀH‹\$`H‹l$xHƒÄ@A^_^ÃÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì ƒ¹<   H‹ÙtVHÁü   I‹Ğÿ¸) …ÀtBH‹Ëè®EşÿH‹K@¸   ‰ƒì   ‰ƒô   ÿÏµ) H‹Èè§ÇıÿH‹K@A¹  E3À3ÒÿÚ³) ëH‹ËèèÁıÿHƒÄ [ÃÌÌÌÌÌÌÌÌÌÌH‰\$L‰D$WHƒì 3ÛH‹ù9™ô   tWÿ~µ) H‹O@A¹  E3ÀH‰Ÿì   3Ò‰Ÿô   ÿ|³) H‹T$@Hü   ÿj·) …ÀtH‹H‹˜È  H‹ËèxO H‹ÏÿÓëè`ÁıÿH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì ƒ¹ô    H‹Ùt5HÁü   I‹Ğÿ·) ;ƒì   tcH‹K@A¹  E3À‰ƒì   3Òÿë²) ëFƒ¹ğ    t5HÁü   I‹ĞÿĞ¶) …Àu!!ƒğ   ÿ ´) H‹K@A¹  E3À3Òÿ«²) H‹Ëè»ÀıÿHƒÄ [ÃÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì I‹øH‹Ùè“Àıÿƒ»<   t	‹ƒè   )GH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì H‹ÙH‰T$0H‹I@HT$0ÿ;¶) ƒ»<   tH‹T$0H‹ü   ÿ¶) …Àt¸   ëH‹ËèÀıÿHƒÄ [ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì ƒ¹ô    H‹Ùu[H‹I@HT$0L‰D$0ÿÒµ) H‹T$0H‹ü   ÿ¸µ) …Àt1H‹K@ÿ‚³) H‹ÈèZÅıÿH‹K@A¹  E3ÀÇƒğ      3Òÿƒ±) H‹Ëè“¿ıÿHƒÄ [ÃÌÌÌÌÌH‹ÄUWAVHh¡HìĞ   HÇE·şÿÿÿH‰XH‰pH‹Ï‡& H3ÄH‰E7H‹ñèP¿ıÿƒ¾<   „J  H‹ÖHM×è×uıÿWÀóEÿHUÿH‹N@ÿhµ) H¾ü   Eÿó‹†  +†è   ‰WÀóEHUH‹N@ÿ5¯) HUH‹Îè‚ıÿ‹–è   +UUE3ÀH‹Ïÿ1²) ‹ED‹EA+À†   ‹E+E†  óE'A÷Ø‹Uÿ÷ÚHM'ÿû±) Hƒe¯ L5·# L‰u§HM'ÿ™ H‹ĞHM§èeıÿHU§HM×èdŠıÿ(E'fEÇH‹H‹˜Ğ  H‹ËèQL ‹†ğ   ‰D$ D‹ì   LEÇHU×H‹ÎÿÓ3ÒHM×è ŠıÿH‹×H‹Îè½‰ıÿL‰u§HM§è+FıÿHM×èáuıÿH‹M7H3Ìèõ@ Lœ$Ğ   I‹[(I‹s0I‹ãA^_]ÃÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì ƒ¹<   H‹ÙtHÁü   I‹Ğÿ³) …ÀuH‹Ëèš½ıÿHƒÄ [ÃÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì z  H‹ùu5ƒ¹<   t,L‹BIƒè'IƒøwH‹H‹šÈ  H‹ËèUK H‹ÏÿÓ¸   ëè ÷ıÿH‹\$0HƒÄ _ÃÌH‰\$H‰l$VWAVHƒìPH±@  3ÛH‹éH…ötH9^tH‹ÎèÏ  9]š' uHTš' è{= ÇEš'    9§œ' tƒ=¾œ' |9œ' u9Šœ' ¿   t‹ûè8cıÿ÷ßÇD$(    ¿   ‰\$ HÒE3ÉH‹HH#×HÂˆB  E3Àÿ¸¬) L‹ğH…À„¨   LD$0H‹ÈWÿÃ ·L$Bƒùt!ƒùt!ƒùt¿!   ƒù GäEøë¿   ë¿	   º   ‰\$(D‹Â‰\$ D‹ÏH‹Îèø I‹ÎèX‚ıÿH…ÀtH‹XH‹H  A¸ÿ ÿ H‹ÓèWÿÿÇD$p   ÇD$t   H‹D$pH‰…  Ç…ø      L\$PI‹[(I‹k0I‹ãA^_^ÃÌÌÌH‰\$H‰l$H‰t$WHƒì H‹H‹ù·è^ 3íëHƒÃ·èN …ÀuğH‹H;Ø„   ‹PğH+ØHÑû…Òˆ”   ¹   +Hø‹@ô+ÂÈ}H‹Ïè`wüÿL‹HcÃA‹Iğ‹ñ+óIAFLcÀMÀt-M…ÉuèÀ Ç    ëbH…ÒtîAHcÈHÉI;ÈrDI‹ÉèvŸ …öxNH‹;pôF‰pğH‹HcÎf‰,HH‹\$0H‹ÇH‹l$8H‹t$@HƒÄ _Ã¹W €èË	üÿÌèµ¿ Ç "   èZ¾ è5YıÿÌ¹W €èª	üÿÌÌH‰\$H‰l$H‰t$WHƒì H‹93íH‹ñ‹İ·f…Àt:·Èè> …Àt
+H…ÛuH‹ßëH‹İHƒÇ·f…ÀuÛH…ÛtH+H‹ÎHÑû‹Óè   H‹\$0H‹ÆH‹t$@H‹l$8HƒÄ _ÃH‰\$H‰t$WHƒì 3öHcÚH‹ù…Òx>H‹N+Hø‹@ô+ÃÈ}
+‹ÓH‹Ïè	vüÿH‹;Xô%‰XğH‹f‰4XH‹\$0H‹t$8HƒÄ _Ã¹W €èÍüÿÌ¹W €èÂüÿÌÌH‹ÄH‰XH‰pH‰xL‰` AUAVAWHƒì@E‹ñM‹øD‹âL‹é3ö‰pØH‹#”' H!pà3ÿ‹W' …ÀtH|¶ ÿ6 ‹ìV' …Àu	è3şÿ…ÀtHT$8H‹om& ÿA ¹   …ÀEù…ÿu3Àé„   H…ÛuHXc èÃ,şÿH‹ØH…Àt9H‰¬“' H‹ËèG ‹„$ˆ   ‰D$(‹„$€   ‰D$ E‹ÎM‹ÇA‹ÔI‹ÍÿÓ‹ğ‰D$03Û…ö”Ã…Ût
+ÿ‘ ‹øë3ÿH‹T$83Éÿ¾ …Ût‹Ïÿâ ‹ÆH‹\$`H‹t$hH‹|$pL‹d$xHƒÄ@A_A^A]ÃÌH‹ÄH‰XH‰pH‰xATAVAWHƒì0M‹ğD‹úL‹áƒÏÿ‰xØH‹ñ’' Hƒ`  3ö‹ØU' …ÀtHQµ ÿ ‹ÁU' …Àu	èô1şÿ…ÀtHT$hH‹Dl& ÿ ¹   …ÀEñ…öuƒÈÿëlH…ÛuHb èš+şÿH‹ØH…Àt H‰{’' H‹ËèçE M‹ÆA‹×I‹ÌÿÓ‹ø‰D$ 3Ûƒÿÿ”Ã…Ût
+ÿ€ ‹ğë3öH‹T$h3Éÿ­
+ …Ût‹ÎÿÑ ‹ÇH‹\$PH‹t$XH‹|$`HƒÄ0A_A^A\ÃÌH‰L$SHƒì0HÇD$ şÿÿÿH‹Ùè%’ıÿH	h H‰H‹è   è² ƒ£ø    H‹ÃHƒÄ0[ÃÌÌH‹ÄH‰HWHƒì0HÇ@èşÿÿÿH‰XH‰p H‹úH‹ñH·j H‰HYH‰\$HH‹JHƒéèN¦üÿHƒÀH‰H^H‰\$HH‹OHƒéè1¦üÿHƒÀH‰ŠGˆFŠGˆF‹G‰FH‹ÆH‹\$PH‹t$XHƒÄ0_ÃÌ@SHƒì HOg H‹ÙH‰HÁè   è9 H‹ËHƒÄ [éœPşÿH‹ÄWHƒì0HÇ@èşÿÿÿH‰XH‰hH‰pH‹éH‹qƒÈÿğÁFøƒèH‹~èH‹H‹XH‹ËèID HVèH‹ÏÿÓH‹uƒÈÿğÁFøƒèH‹~èH‹H‹XH‹ËèD HVèH‹ÏÿÓH‹\$@H‹l$HH‹t$PHƒÄ0_ÃÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùè(ÿÿÿ@öÇtH‹Ë@öÇuè¸Bıÿë
+º   èœÕûÿH‹ÃH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùèÿÿÿ@öÇtH‹Ë@öÇuèhBıÿë
+º    èLÕûÿH‹ÃH‹\$0HƒÄ _ÃÌÌH‰\$H‰t$H‰|$AVHƒì H‹ùH‹I@ÿ‚¦) …À„¤   ƒ¿ø    …   H‹O@E3ÉE3ÀºF  3öÿ«) …À~QH‹O@E3ÉLcÆºP  ÿõª) L‹ğH…ÀtH‹H‹YH‹ËèâB º   I‹ÎÿÓH‹O@E3ÉE3ÀºF  ÿÆÿ½ª) ;ğ|¯H‹O@E3ÉE3ÀºK  ÿ¤ª) H‹\$0H‹t$8H‹|$@HƒÄ A^Ãè	SıÿÌÌÌÌÌÌÌÌÌ@VWAVHƒì0HÇD$ şÿÿÿH‰\$PH‰l$hH‹òH‹éD·rèFıÿH‹øH…Àu¹@ €èBüÿÌH‹ H‹XH‹Ëè6B H‹ÏÿÓHƒÀH‰D$`LD$`A‹ÖH‹Íè˜Tşÿ·v è»EıÿH‹øH…Àu¹@ €èùüÿÌH‹ H‹XH‹ËèíA H‹ÏÿÓHƒÀH‰D$XLD$X‹ÖH‹ÍèPTşÿH‹T$XH‹L$`èI— ‹èH‹t$XAƒÎÿA‹ÎğÁNøAÎ…ÉH‹~èL‹I‹XH‹Ëè”A HVèH‹ÏÿÓH‹t$`A‹ÆğÁFøAÆ…ÀH‹~èH‹H‹XH‹ËècA HVèH‹ÏÿÓ‹ÅH‹\$PH‹l$hHƒÄ0A^_^ÃÌH‹ÄUVWATAUAVAWHh¡Hìà   HÇEŸşÿÿÿH‰XH‹|{& H3ÄH‰EH‹úH‹ñE3ÿHÁè   tL9yuÇD$ ÿÿÿ E3ÉºhB  EAèø H‹O èïxıÿL‹ğHW(HM§ÿú¤) öGtHU§I‹Nÿ~¦) I‹H‹Y8H‹Ëè£@ I‹ÎÿÓD‹èL‰}‡H,  H‰D$8A¼   D„gtmD9=Ô' uHË' èò2 D‰%¿' ‹' ÿ H‹ĞHL$8è6uıÿD9=Ÿ' uH–' è½2 D‰%Š' I‹H‹X`H‹Ëè@ ‹Á' I‹ÎÿÓëI‹Nÿl ‹Èÿ´ H‹ĞHL$8èßtıÿA‹ÔI‹Îèt€ıÿL‹E‡HU§I‹Nÿ²¢) D‹gE…äˆâ  L‰}—Hr– H‰EH‹_83ÿH…Û„î   ‹KöÁt6‹E³+E«ƒè™+ÂÑøE«Ñé÷Ñƒá‰|$(‰D$ D‹M§M‹F‹ÑH‹ğ   è©÷ÿÿƒE§9=gŒ' „    €{„–   9=©' uH ' èÇ1 Ç‘'    LE·º\   H‹1' ÿs H‹SHMÓÿÕ ¶K¶EÎ€ùEÁˆEÎ‹E·…ÀyƒèëƒÀ‰E·HM·ÿX H‹ĞHMèÄsıÿI‹H‹XPH‹ËèÉ> HUI‹ÎÿÓL‹øèdBıÿH‹øH…Àu¹@ €è¢ÿûÿÌH‹ H‹XH‹Ëè–> H‹ÏÿÓHƒÀH‰D$0LD$0A‹ÔH‹ÎèøPşÿH‹\$0‹{ğI‹H‹°Ğ   H‹Îè^> ÇD$ $   LM§D‹ÇH‹ÓI‹ÎÿÖM…ÿtI‹H‹XPH‹Ëè3> I‹×I‹ÎÿÓH‹t$0ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëè> HVèH‹ÏÿÓH¨” H‰EHMè8ıÿI‹H‹X@H‹ËèØ= A‹ÕI‹ÎÿÓHd H‰D$8HL$8èÕ7ıÿH‹MH3Ìè©2 H‹œ$0  HÄà   A_A^A]A\_^]ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH¹c Ã@SHƒì H‹ÙH‹I@ÿµ¡) H‹Èèõ´ıÿH~f& H‹ÈèŞƒşÿ‰ƒø   …ÀuE3ÉPA°H‹Ëèÿ  HƒÄ [ÃÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì@H‹{w& H3ÄH‰D$0H‹I@H‹ÚWÀHT$ óD$ ÿ0¥) ‹D$(+D$ ‰C‹?Œ' …ÉuH4Œ' è[/ ¹   ‰$Œ' ‹Æ' ‹ø²' ;Â~"…Éu H	Œ' è0/ ‹¦' Çô‹'    ë‹Â¹   ;ÁLÁ‰CH‹L$0H3Ìèv1 HƒÄ@[Ã@SHƒì H‹ÙèZ®ıÿƒøÿuÀë
+H‹ËèÙşÿÿ3ÀHƒÄ [ÃÌÌÌÌÌÌÌÌÌ@SHƒì H‹ÙèÖøÿÿH‹ËHƒÄ [éåÆıÿÌÌÌÌÌH‹ÄUVWAVAWH‹ìHƒìPHÇEàşÿÿÿH‰XM‹ğL‹úH‹ñè¥?ıÿH‹øH…Àu¹@ €èãüûÿÌH‹ H‹XH‹Ëè×; H‹ÏÿÓHƒÀH‰EØE‹ÇHUØI‹Îè‡&ÿÿH‹UØHMèèf »   ‰]8LE8Hæa HMèèÑ ‹ˆ' …ÀEM8‰ƒˆ' ‰]@LE@Hõa HMèè¨ ‰]HLEHH&b HMèè‘ ‰]ĞLEĞHOb HMèèz 3ÒC9U@EĞƒ}H tÓƒ}Ğ tƒÊE3ÉDŠÃH‹ÎèØ  HMèènf H‹uØƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëèá: HVèH‹ÏÿÓ3ÀH‹œ$€   HƒÄPA_A^_^]ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì H‹Ùè‚Ìûÿè™SıÿHƒx( uH‹ËèıÿÿHƒÄ [ÃÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì 3öH‹úH‹Ù9±ø   „  z   …ş   95Âf& …ò   H‹I@ÿŠ) H‹ÈèÊ±ıÿH‹ÈH‹GHƒø	„¯   HƒøteHƒÀÚH©ıÿÿÿ…¹   Nÿª) f…Àˆ§   Nÿ˜) f…Àˆ•   H‹K@E3ÉE3ÀºW  ÿÒ¡) …Àu|H‹K@DFE3ÉºO  ÿ¸¡) ë=H‹Ÿ°' H…ÀuH‹Ëèê·ıÿH‹ÈH‹ˆ°' ëH‹ÈH…ÉtH…ÀuH‹ËèÉ·ıÿH‹Èèõ.şÿ¸   ë+H…ÉtôH‹S@E3ÀH‹I@ÿ,) H‹Èèì°ıÿëÑH‹×H‹Ëè§åıÿH‹\$0H‹t$8HƒÄ _ÃÌÌÌ@SUVWAVHìà  HÇD$HşÿÿÿH‹~s& H3ÄH‰„$Ğ  AŠñAŠø‹ÚL‹ñH‹I@ÿ>œ) …ÀuèmIıÿÌAƒ¾ø    t3Àé5  I‹Îèwõÿÿ@ˆt$8ƒd$0 ÇD$(   @ˆ|$ D‹ËAƒÈÿ3ÒHL$`è1a 3íHL$`èè- H…ÀŞ   ‹ÕHL$`è. H‹ĞHL$@èæ)ıÿ‹ÕHL$`èY. H‹ØL‹L$@IƒÈÿºX  I‹N@ÿR ) …ÀS¹    èĞ6ıÿH‰D$PH…ÀtH‹ÓH‹ÈèïòÿÿH‹Øë3ÛL‹L$@E3ÀºC  I‹N@ÿ ) LcÀL‹ËºQ  I‹N@ÿüŸ) H‹t$@ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹ËèÚ7 HVèH‹ÏÿÓÿÅHL$`è- HcÍH;ÈŒ"ÿÿÿHL$`èó` ¸   H‹Œ$Ğ  H3Ìè–, HÄà  A^_^][ÃH‹ÄH‰HWHƒì0HÇ@èşÿÿÿH‰XH‰p H‹ùèœŒÿÿHÔ_ H‰è;ıÿH‹ğH…Àu¹@ €èBøûÿÌH‹ H‹XH‹Ëè67 H‹ÎÿÓHƒÀH‰‡0  èÍ:ıÿH‹ğH…Àu¹@ €èøûÿÌH‹ H‹XH‹Ëèÿ6 H‹ÎÿÓHƒÀH‰‡8  Ç‡è      ƒd$H ƒd$L H‹D$HH‰‡P  ¸   ‰‡ø   ƒ§    ‰‡$  ƒ§(   ƒ§,   H‹Ïè½·ÿÿH‹ÇH‹\$PH‹t$XHƒÄ0_ÃÌH‹ÄAVHƒì0HÇ@èşÿÿÿH‰XH‰pH‰xL‹ñHÙ^ H‰H‹±8  ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëè;6 HVèH‹ÏÿÓI‹¶0  ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëè	6 HVèH‹ÏÿÓI‹ÎH‹\$@H‹t$HH‹|$PHƒÄ0A^éyŒÿÿÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùè4ÿÿÿ@öÇtH‹Ë@öÇuè˜4ıÿë
+º@  è|ÇûÿH‹ÃH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH™a ÃÌÌÌÌÌÌÌÌH©] ÃÌÌÌÌÌÌÌÌ@VWAVHƒì@HÇD$0şÿÿÿH‰\$`H‹ñèñ'şÿ…À„4  ƒ¾(   t(ƒ¦$   3ÒDBH‹N@ÿ	) H‹N@ÿ¯–) 3Àé  èƒMıÿH‹HèrTşÿH‹0  Hƒéè9–üÿHƒÀH‰D$pƒxğ uHT$pH‹Îèµ´ıÿH–8  LD$pHL$xèJÿÿÇD$(   Hƒd$  E3ÉL‹ 3Ò3ÉÿÑ•) L‹t$xƒÈÿğAÁFøƒèI‹~èH‹H‹XH‹Ëèw4 IVèH‹ÏÿÓÇ†,     ƒ¦$   3ÒDBH‹N@ÿ9œ) H‹N@ÿß•) H‹t$pƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëè4 HVèH‹ÏÿÓHL$hè½ıÿ¸   H‹\$`HƒÄ@A^_^ÃÌÌ@SUVWAUAVAWHƒì`HÇD$8şÿÿÿH‹9n& H3ÄH‰D$PI‹èL‹òH‹ùH5ƒ' A½   ƒ¹$   uƒ¹$   uè<®ÿÿë3ƒ=ó‚'  uH‹Îè& D‰-â‚' I‹H‹XPH‹Ëèw3 HÄ„' I‹ÎÿÓL‹øH…ÀuèÚCıÿÌƒ¿$   t ƒ=©‚'  uH‹ÎèË% D‰-˜‚' ‹5æ‚' ëGƒ¿,   t ƒ=€‚'  uH‹Îè¢% D‰-o‚' ‹5Á‚' ëƒ=`‚'  faces å’Œ 22H374 UUID-qualified 8-bit compositor policyã€‚Darwin24 kernel + final 22H374 runtime compiled/linked. OS install complete, Data/SystemOS retained; Fastboot services123 Sending 2.332s / Booting 10.176s OKAY. No automatic reboot. Keyboard responsiveness/freeze fix remains unconfirmed on device.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services123-keyboard-gpu-memory.md)
 - `source`: [services115/116ï¼šPong SMMU/GMU/CP è®¤è¯ fence å’ŒçœŸå®åŠ é€Ÿå™¨å‘å¸ƒé€šè¿‡ã€‚Metal æŸ¥è¯¢è¿”å›æˆåŠŸä½†å‚æ•°å…¨é›¶ï¼Œå®šä½å¹¶ä¿®å¤æ™®é€šåˆ†æ”¯æ¼æ‰æ ¸å¿ƒ dispatchï¼›services117 ç¼–è¯‘/è®¾å¤‡ç»“æœå¾…è®°å½•ã€‚æœªç¡®è®¤å®é™…æ¸²æŸ“ã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services116-runtime-adapters.md)
 - `source`: [services110 REC: actual scan but no association, native audio ports present without PCM/volume, GPU waits dominate display copies. services111 corrects 22H374 association offsets, native VAD defaults and upstream Metal tile-store/query/TLB overhead; actual device results pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services111-association-metal-route.md)
 - `source`: [ä¾æ®services98é˜»å¡æ ˆæ‹†å¼€ç½‘ç»œå¼€å¯ä¸SCé…ç½®ï¼›åŸç”ŸVADå®é™…ç«¯å£è·¯ç”±ã€GLINK48é¡¹ã€SCMå…±äº«é”ã€GPU512MiBæ± åŠé”å¤–fenceç­‰å¾…å·²ç¼–è¯‘ã€‚ç”¨æˆ·æˆæƒé‡å»ºDataï¼›è®¾å¤‡ç»“æœå¾…è§‚å¯Ÿã€‚](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services99-speaker-network-data.md)
@@ -849,430 +732,39 @@ Nothing Phone \(2\), iPadOS18 Darwin24 local format2 migration and board adaptat
 
 ### æ“ä½œæ­¥éª¤
 
-- Native ringer full selector; &lt;=128KiB optional contig/backoff, advisory unlocked fence polls, async runtime room keeper and pressure release
-
-### å¼€å‘ç»éªŒ
-
-- 148 default ringtone file resolves; objc\_direct short setter/getter prevented native ringer adaptation.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Native ringer request and audible ringtone; post-update UI GPU/Metal operation
-
-### å½“å‰èŒƒå›´
-
-- A740-specific CP two-ring preemption, ABI2 address-space switching and Darwin26 offsets not applied to SM8475/22H374
-
-### ä¸‹ä¸€æ­¥
-
-- Inspect services149 native ringtone request and real post-update GPU/Metal boot logs
-
-### è¯æ®
-
-- `source`: [Core fast-forward completed with local Pong overrides preserved. Matching Darwin24 kernel, native ringer runtime, Rust Metal bridge and plugin compiled. Installed64MiB changed OS bands; temporary boot Sending2.335s/Booting10.179s OKAY. Device sound/GPU effect pending runtime logs.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services149-ringer-main-gpu.md)
-
-## adreno-ringer-freeze150 {#adreno-ringer-freeze150}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- services149 REC CP opcode cause1/device-lost/backboardd crash
-- native ringer accepted cached mute false, ringtone scalar0.6763
-- Adreno740 main a9a2cbb/36c4e44 and Qualcomm KGSL ring allocation
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Object-indexed ABI1 VM, CP\_NOP ring wrap padding, bounded background pipeline creation, per-process native mute reconciliation, qualified native software decoder selection
-
-### å¼€å‘ç»éªŒ
-
-- Matching kernel, UI, init, independent codec and Metal bridge compiled; deployment in progress.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Ringtone audible and actual frame completion without CP faults after interaction
-
-### å½“å‰èŒƒå›´
-
-- No fake GPU completions or borrowed A740 firmware/ABI2; hardware result needs device runtime
-
-### ä¸‹ä¸€æ­¥
-
-- Install only changed OS bands and temporarily boot matching150 kernel/runtime
-
-### è¯æ®
-
-- `source`: [Matching kernel, UI, init, independent codec and Metal bridge compiled; deployment in progress.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services150-adreno-freeze-ringer.md)
-
-## control-center-native-ringtone151 {#control-center-native-ringtone151}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- 150 live USB log: compressed MTLReplayer shader page-in failure and backboardd SIGBUS
-- 150 live USB log: scalar DisplayBrightness consumed by CBSliderCommitTelemetry as dictionary; cache slide resolved from actual objc export
-- Native ringer request accepted, actual DSP PCM and TFA state
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Qualified telemetry-only omission; bounded small UI warmup; bounded idle memory reuse; native M4R catalog audio transcoding to software ALAC
-
-### å¼€å‘ç»éªŒ
-
-- 78 native M4R ringtone tracks transcoded to ALAC; UI telemetry adaptation, Metal plugin and matching bounded-memory Rust bridge compiled. Device deployment pending.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Audible native ringtone and stable control-center interactions
-
-### å½“å‰èŒƒå›´
-
-- Hardware results cannot be inferred from compilation or nonzero PCM; real native GPU and audio errors preserved
-
-### ä¸‹ä¸€æ­¥
-
-- Install changed151 system bands and temporarily boot; inspect real USB/display/audio evidence
-
-### è¯æ®
-
-- `source`: [78 native M4R ringtone tracks transcoded to ALAC; UI telemetry adaptation, Metal plugin and matching bounded-memory Rust bridge compiled. Device deployment pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services151-ringtone-control-center.md)
-
-## upstream-metal-keyboard152 {#upstream-metal-keyboard152}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- UniXNU6790e7c/Adreno740a9a2cbb/AdrenoMetal831a9dc/Sheng28b3028
-- 151 real backboardd SIGSEGV: null device after unchecked constant-stream reservation
-- Native keyboard resources and user-reported phone keyplane offset/123 failure
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Conservative owned-page index, disjoint larger UI VA windows, bounded retired BO cache, checked Vulkan draw errors, A730 MPS count, independent InputUI phone idiom
-
-### å¼€å‘ç»éªŒ
-
-- Darwin24 kernel, boot, Turnip, Metal frontend/plugin, UI and init compiled; boot command967bytes. No tests, benchmarks or image verification. Device outcome pending.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Stable real GPU composition and native keyboard123 transitions after interaction
-
-### å½“å‰èŒƒå›´
-
-- A740 preemption/ABI2/coherence/Darwin26 offsets not claimed; no synthetic GPU success
-
-### ä¸‹ä¸€æ­¥
-
-- Install changed OS bands and temporarily boot matching152 kernel/runtime
-
-### è¯æ®
-
-- `source`: [Darwin24 kernel, boot, Turnip, Metal frontend/plugin, UI and init compiled; boot command967bytes. No tests, benchmarks or image verification. Device outcome pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services152-upstream-metal-keyboard.md)
-
-## gpu-guide-memory-bgra153 {#gpu-guide-memory-bgra153}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- Official GPU adaptation guide
-- 152 moving color-region report
-- 152 actual GPU scanout and presentation timings
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- System pageable WC BOs and same-descriptor CPU maps; prepare outside shared gate; no global drain on new maps; scoped actual-job free drain
-- GPU sysmem BGRA default and official GMEM resolve/load/store/input-attachment swap corrections
-- Retain main firmware/ABI/fence/TLBI ownership and152 native keyboard path
-
-### å¼€å‘ç»éªŒ
-
-- Matching Darwin24 kernel, Turnip GMEM paths and153 Metal frontend/plugin compiled; native4K signatures; boot command965bytes. No tests, benchmarks or image verification.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Real device colors, sustained frame progress and native keyboard interaction
-
-### å½“å‰èŒƒå›´
-
-- No A740 firmware/ASID/preemption substitution or fake fences; no claim of measured120fps
-
-### ä¸‹ä¸€æ­¥
-
-- Install changed OS bands and temporarily boot matched153 kernel/runtime
-
-### è¯æ®
-
-- `source`: [Matching Darwin24 kernel, Turnip GMEM paths and153 Metal frontend/plugin compiled; native4K signatures; boot command965bytes. No tests, benchmarks or image verification.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services153-gpu-guide-memory-bgra.md)
-
-## gpu-real-execution-hotpath155 {#gpu-real-execution-hotpath155}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- 153 actual first-IB opcode fault
-- 154 real908/908 GPU completion with continued user-reported slow UI
-- official GPU guide and actual compiled Turnip backend
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Initial Darwin24 aperture cache handoff, same WC VM descriptor, outside-gate free, indexed client publication and actual uncached imports
-- Restore missing negotiated128IB batch transport in actual Mesa
-
-### å¼€å‘ç»éªŒ
-
-- 155 actual GPU scanout and827/827 completions; no CP fault in captured boot. User still reports slow UI; not a performance success claim.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Sustained real GPU execution and improved interactive frame delivery
-
-### å½“å‰èŒƒå›´
-
-- A730/ABI1 kept; no fake fences, A740 preemption or all-feature claims
-
-### ä¸‹ä¸€æ­¥
-
-- Retain functional155 kernel while deploying156 runtime/UI-stall fixes
-
-### è¯æ®
-
-- `source`: [155 actual GPU scanout and827/827 completions; no CP fault in captured boot. User still reports slow UI; not a performance success claim.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services155-gpu-hot-path-and-priming.md)
-
-## metal-interface-ui-stalls156 {#metal-interface-ui-stalls156}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- 155 slow UI with working GPU
-- Native prime journal:184 paths, only1 eligible library
-- Native cameracaptured jetsam at27MiB/5s respawn
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Actual asynchronous pipeline/function creation and user-interactive frontend completion
-- Runtime heap size/alignment, compute descriptor entries, family-backed legacy queries and declared constant warmup
-- Host expansion of141 real framework shader assets; bounded192MiB camera service policy
-
-### å¼€å‘ç»éªŒ
-
-- Optimized Rust/front-end/plugin built; only624MiB changed OS bands installed. Fastboot Sending2.328s/Booting10.175s OKAY; device observation pending.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Real GPU remains connected; native services stable; warm shader cache and interactive frame progress
-
-### å½“å‰èŒƒå›´
-
-- Unknown private capabilities remain unadvertised; no blanket Apple family spoofing; not all Metal features are implemented
-
-### ä¸‹ä¸€æ­¥
-
-- Observe156 GPU completions, warmup and native service exits after temporary boot
-
-### è¯æ®
-
-- `source`: [Optimized Rust/front-end/plugin built; only624MiB changed OS bands installed. Fastboot Sending2.328s/Booting10.175s OKAY; device observation pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services156-metal-entrypoints-and-ui-stalls.md)
-
-## gpu-priority-timing160 {#gpu-priority-timing160}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- official GPU guide
-- 159 real GPU completion with24-30ms frontend/8-12ms wait and user low-FPS report
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Pong DT max900MHz/DDR11 request with existing GMU ACK
-- Real ABI1 method18 priority using Darwin24 task policy
-- Single-ring1/2/8 process admission, preserve FIFO/fences
-- Actual CP timestamp and bounded cache/queue/execution/retirement logs
-
-### å¼€å‘ç»éªŒ
-
-- Darwin24 kernel, Metal frontend and Turnip linked;80MiB changed OS bands installed; temporary Fastboot boot succeeded. Device timing pending.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Real native GPU frames and slower-stage identification followed by concrete fixes
-
-### å½“å‰èŒƒå›´
-
-- No A740 dual-ring/preemption claim
-- HFI vote is not physical clock measurement
-- No blanket cache-maintenance skip
-
-### ä¸‹ä¸€æ­¥
-
-- Capture160 slow-frame evidence and fix dominant latency
-
-### è¯æ®
-
-- `source`: [Darwin24 kernel, Metal frontend and Turnip linked;80MiB changed OS bands installed; temporary Fastboot boot succeeded. Device timing pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services160-gpu-clock-priority-timeline.md)
-
-## audio-wake-active-acquire162 {#audio-wake-active-acquire162}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- User161 sleep/unlock still silent
-- 161 actual GPU complete with remaining10-23ms imported completion cache work
-- Nothing native TFA9873 B0 state definitions and shutdown order
-- Official GPU timing and ownership guide
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Resume actual output stream for retained or new HAL clients on running engine
-- Power down amps with live source clock before APM/MI2S shutdown; restore volatile TDM route on real start
-- Separate negotiated active-import acquire after genuine Metal completion and before CPU/display release
-
-### å¼€å‘ç»éªŒ
-
-- Substantive HAL stream-resume, TFA clock/stop order and real-completion ownership changes; device result pending.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Audible playback after sleep/unlock
-- Real GPU frames without cache faults and reduced completion overhead
-
-### å½“å‰èŒƒå›´
-
-- No fabricated hardware success
-- Unparticipating imports keep conservative kernel acquire
-- No global IOSurface cache changes or factory amplifier gain modifications
-
-### ä¸‹ä¸€æ­¥
-
-- Temporary boot162 and capture ordinary GPU/audio startup and wake status
-
-### è¯æ®
-
-- `source`: [Substantive HAL stream-resume, TFA clock/stop order and real-completion ownership changes; device result pending.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services162-sleep-audio-active-acquire.md)
-
-## audio-prepare-command-stages163 {#audio-prepare-command-stages163}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- services162 user-confirmed unlock silence
-- real PCM/WRITE\_DONE/amp engagement
-- poster scheduled waits406ms
-- official GPU stage guide
-
-### é…ç½®
-
-- Pong SM8475/A730, 22H374 arm64/native4KiB; board.toml and pong\_ipados18\_defconfig; matching per-round kernel/runtime recipes documented in the evidence reference.
-
-### æ“ä½œæ­¥éª¤
-
-- Restore AudioReach endpoint/converter/shmem media before prepare
-- 5s real silent-DMA warm hold and full native first-period consumption
-- Honor requested command queue capacity
-- Only omit duplicate VA flush after complete-import physical sync
-- Capture actual runtime phases with bounded ring
-
-### å¼€å‘ç»éªŒ
-
-- Matched kernel/Rust/ObjC compiled;56MiB OS changed bands installed; Fastboot Sending2.331s/Booting10.174s OKAY; native USB auto-configured. Audible wake recovery still requires device observation.
-- drivers/ æ¿çº§é©±åŠ¨æ‹†ä¸º Chengdong-Yu/pong-\* submoduleï¼›æœ¬ area è·¯å¾„ä¸‹çš„æ–‡ä»¶éšå¯¹åº”ä»“åº“è¿å‡ºï¼Œè·¯å¾„åä¸å˜ã€‚
-
-### å®Œæˆæ¡ä»¶
-
-- Audible playback after screen sleep and unlock
-- Identify and reduce dominant real frame stage
-
-### å½“å‰èŒƒå›´
-
-- No calibration/protection gain changes
-- No dropped commands or fake GPU completion
-- Noncovered imports keep conservative maintenance
-
-### ä¸‹ä¸€æ­¥
-
-- Read163 device timing and audio recovery evidence
-
-### è¯æ®
-
-- `source`: [Matched kernel/Rust/ObjC compiled;56MiB OS changed bands installed; Fastboot Sending2.331s/Booting10.174s OKAY; native USB auto-configured. Audible wake recovery still requires device observation.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/services163-audio-prepare-command-stages.md)
-
-## lock-sound-admission164 {#lock-sound-admission164}
-
-`implemented`
-
-ç»„ä»¶: `PongPlatform24`.
-
-### ç¡¬ä»¶ä¸ä¾èµ–
-
-- 163 runtime scheduled backlog434ms
+- Native ringer full selector; &lt;=128KiB optional contig/backoff, advisory unlocked fence polls, async runtime room keeper and pressure releaH‹ÄUVWATAUAVAWHh¡Hìà   HÇE·şÿÿÿH‰XM‹éI‹ğL‹âL‹ùHƒd$0 I‹ H‹X H‹Ëè¾r LL$0E‹‡ø   3ÒH‹ÎÿÓ…Àˆ]  H‹|$0H…ÿ„O  A¾   D‰ugH‹H‹XH‹Ëè|r éê  ƒ}g „  3ÒDB8HL$8èÍ ÇD$8g   H‹H‹XH‹ËèFr H‹ÎÿÓº   J(ÿ§9 H‹øH…À„À  H‹L$(H‰HL‹D$(I‹ÕH‹óÚ& èú H‰GH‰7H‰}¯I‹H‹™È  H‹Ëèíq L‹ÇHT$ I‹ÏÿÓH‹D$ ‹Pğ…Òˆ]  E‹ÆD+@ø‹Hô+ÊAÈ}HL$ èÀŸûÿH‹D$ H‰E—I‹H‹˜Ğ  H‹Ëè™q E3ÀH‹×I‹ÏÿÓ‰E£I‹H‹˜Ğ  H‹Ëèyq E‹ÆH‹×I‹ÏÿÓ‰E§ÇEwÀ°H‹H‹XHH‹ËèUq LMwLD$(A‹ÖH‹ÎÿÓ‹Ew%   ‰E«÷Ew   tƒL$8M“   ºmD$8)E×M)MçEŸ)E÷òM¯òMHÇEÏ ÿÿL‰eÇLMÇE3Àº2  I‹O@ÿÖØ( ƒeg L‹t$ ƒÈÿğAÁFøƒèI‹~èH‹H‹XH‹Ëè°p IVèH‹ÏÿÓH‹|$0H‹H‹XH‹Ëè“p A¾   LMgLD$(A‹ÖH‹ÏÿÓ…À‰ııÿÿë¹W €èd1ûÿèŞ€üÿÌH‹|$0H‹H‹XH‹ËèMp H‹ÏÿÓ3ÀH‹œ$(  HÄà   A_A^A]A\_^]ÃÌÌÌH‹ÄUVWAVAWHh¡Hì   HÇE×şÿÿÿH‰XL‹úH‹ùèxˆüÿH‹Hègıÿ3ÒDB8HM÷èŸÊ ÇE÷   L‰}ÿLM÷E3Àº>  H‹O@ÿ¾×( …ÀuHMgèi½üÿ3Àé"  E3ÉE3ÀAQH‹O@ÿ–×( H‹u'H…öuè€üÿÌHƒeo L‹6M…öuHMoÿˆĞ( ë+I‹H‹X(H‹Ëèco HEoH‰D$ L¯W! E3ÀH‹VI‹ÎÿÓ…ÀyE3ÉAQEAH‹O@ÿ*×( ékÿÿÿH‹H‹˜Ø  H‹Ëèo L‹NL‹EoI‹×H‹ÏÿÓL‰}ßH˜ûÿÿH‰EçHƒeï LMßE3Àº  H‹O@ÿÙÖ( E3ÉAQEAH‹O@ÿÄÖ( A¹  E3À3ÒH‹O@ÿÒ( H‹}oH‹H‹XH‹Ëè n H‹ÏÿÓHMgèE¼üÿ¸   H‹œ$Ğ   HÄ   A_A^_^]ÃÌH™À Ã@SHƒì H‹ÙH‹‰ğ   H…Ét*ÿ•Ñ( …Àt H‹‹ğ   èæüÿH‹ĞH{n HƒÄ [éı³ıÿ3ÀHƒÄ [ÃÌH‹ÄUVWHh¡HìÀ   HÇEßşÿÿÿH‰XH‹ñHƒ=àÖ&  uèq~üÿÌLEw3Ò3ÉÿÏ( …Ày3Àé¤  HMÿåÎ( …ÀxëÇE§g   º   J(ÿ,5 H‹øH…Àuè'~üÿÌH‹EwH‰GH‹UwH‹{Ö& èN H‰GHƒ' H‰}×H‹H‹˜È  H‹Ëètm L‹ÇHUoH‹ÎÿÓH‹Eo‹Pğ…Òy¹W €èN.ûÿÌA¸   D+@ø‹Hô+ÊAÈ}HMoè@›ûÿH‹EoH‰E¿H‹H‹˜Ğ  H‹Ëèm E3ÀH‹×H‹ÎÿÓ‰EËH‹H‹˜Ğ  H‹Ëèúl A¸   H‹×H‹ÎÿÓ‰EÏÇEÓ   E§)E÷M·)MEÇ)EòM×òM'HÇEï ÿÿHÇEç  ÿÿLMçE3Àº2  H‹N@ÿ–Ô( L‹Èº  A¸   H‹N@ÿ~Ô( H‹}H‹H‹XH‹Ëèol H‹ÏÿÓH‹uoƒÉÿğÁNøƒéH‹~èL‹I‹XH‹ËèEl HVèH‹ÏÿÓ¸   H‹œ$à   HÄÀ   _^]ÃHº ÃH‰\$WHì  H‹l¦% H3ÄH‰„$   H‹ùº  HŒ$ğ  ÿ»1 3Û…ÀtQA¹¸  ÇD$ @  LD$03ÒHŒ$ğ  ÿêÌ( H‹ÈèæA  H…ÀtH‹XH‹O@L‹ËE3Àº	  ÿ”Ó( H‹ÈèÀA  H‹Ïèl
+  H‹Œ$   H3Ìèt` H‹œ$(  HÄ  _ÃÌÌÌH‹ÄH‰XH‰hH‰pH‰x AVHƒì0I‹ùM‹ğ‹êH‹ÙƒúN…œ   ƒ¹ì    …   M…É„»   Ay=şÿÿu|è¦üÿÿH‹ğH…ÀtoH‹K@DE»E3Éº
+  ÿğÒ( H…ÀtTH‹K@DE»E3Éº
+  ÿÕÒ( H‹ĞH‹ËèªA  H‹½   H‹ø‰®p  H‹™  H‹Ëè®j H‹×H‹ÎÿÓƒ¦p   ‹ÅëH‹D$`L‹ÏM‹ÆH‰D$ ‹ÕH‹ËèMóüÿH‹\$@H‹l$HH‹t$PH‹|$XHƒÄ0A^ÃèİzüÿÌÌÌÌÌÌÌÌÌÌÌÌÌHƒì(ƒ¹è    t
+I‹Ğè  ëè,ÜüÿHƒÄ(ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì H‹Ùè
+ÜüÿƒÉÿ;Áu‹ÁëHƒ=çÒ&  tòH‹Ëèİıÿÿ3ÀHƒÄ [ÃÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$H‰|$AVHƒì M‹ğH…ÒtcH‹zPH‹ Ò& H‹WèsŠ H‹WH‹ŒÒ& ècŠ H‹7H…ötH‹H‹XH‹ËèŒi H‹ÎÿÓH‹ÏÿÚ0 Iƒ& H‹\$0H‹t$8H‹|$@HƒÄ A^ÃèÛyüÿÌÌÌÌÌÌÌÌÌÌÌ@SHƒì H‹ÙèÚúÿÿH…ÀtHƒ `   H‹ËHƒÄ [éhD  ÌÌÌÌÌÌÌÌHì  H‹z£% H3ÄH‰„$ğ  L‹ÒH…ÒtOI‹JA÷ØA¹¸  LD$0À3Ò%€ÿÿ	À  ‰D$ ÿÊ( ƒÉÿH…ÀEL$8‹ÁH‹Œ$ğ  H3Ìè¸] HÄ  Ãè+yüÿÌÌÌÌÌÌÌÌÌÌÌ@SHì  H‹ø¢% H3ÄH‰„$   ƒd$0 I‹ÀH‹ÚM…ÀtTH‹HLD$@A¹¸  ÇD$   3Òÿ†É( H‹ËHT$PH…ÀuH‚º è©YüÿH‹ÃH‹Œ$   H3Ìè*] HÄ  [ÃèœxüÿÌÌÌÌÌÌÌÌÌÌÌÌ@UVWAVAWH‹ìHƒì@HÇEàşÿÿÿH‰\$pM‹ğL‹úH‹ñè–küÿH‹øH…Àu¹@ €èÔ(ûÿÌH‹ H‹XH‹ËèÈg H‹ÏÿÓHƒÀH‰E@E‹ÇHU@I‹ÎèxRşÿH‹U@HMèè’ èEküÿH‹øH…Àu¹@ €èƒ(ûÿÌH‹ H‹XH‹Ëèwg H‹ÏÿÓHƒÀH‰E8E3ÉLE8HÈ¹ HMèèc“ …Àt1H‹E8ƒxğ t'HM8è´—şÿHÑl H‹M8èP´ …À”À¶È‰è   H‹u8AƒÎÿA‹ÆğÁFøAÆ…ÀH‹~èH‹H‹XH‹Ëèôf HVèH‹ÏÿÓHMèèI’ H‹u@A‹ÆğÁFøAÆ…ÀH‹~èH‹H‹XH‹Ëèºf HVèH‹ÏÿÓ3ÀH‹\$pHƒÄ@A_A^_^]ÃÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì`I‹ğH‹ùH…Ò„ö   H‹Z`H…Û„ï   ‹Jƒétaƒù…Ä   H‹ÓH‹Ïè%öÿÿH‹O@L‹Ëº
+  A¸   ÿ1Î( H…À…˜   3ÒD@8HL$ èØÀ LL$ H‰\$(E3ÀÇD$ @   º?  ëbH‹O@E3Éº
+  EA	ÿæÍ( ëH‹O@L‹Èº
+  A¸   ÿÌÍ( H;ÃtH…ÀuŞëH‹O@L‹Ëº  A¸	   ÿ¨Í( L‹Ëº  A¸€  H‹O@ÿÍ( Hƒ& H‹t$xH‹\$pHƒÄ`_Ãè÷uüÿÌèñuüÿÌL‰D$SHƒì H‹ÙèÚZıÿH‹T$@LD$0ƒd$0 H‹Ëè³>  H‹K@L‹Èº  A¸	   ÿ/Í( HƒÄ [ÃÌH‹ÄH‰PUVWATAUAVAWHh¡Hìğ   HÇEÇşÿÿÿH‰XH‹`Ÿ% H3ÄH‰EL‹ñE3íL9-D³& …h  D9©è   u
+èÈÖüÿéU  ƒ}oÿudƒ}sÿu^WÀóEE3Éº
+  EA	H‹I@ÿ¡Ì( H‹ØH…À„  E3ÉLEH‹ĞI‹Îèã;  …ÀtI‹M‰Mo‹EÿÀ‰EsHUoI‹N@ÿ3Ç( ë+H‰UHUH‹I@ÿ7Ì( D‰l$@LD$@H‹UI‹Îè¥=  H‹ØH…Û„·  3ÒDB8HMÏèŞ¾ ÇEÏ   H‰]×LMÏE3Àº>  I‹N@ÿıË( …À„  L‹}ÿM…ÿ„r  I‹?H‰}‡H…ÿuHM‡ÿêÄ( …ÀyèItüÿÌH‹H‹XH‹Ëè½c H‹ÏÿÓL9m‡„4  I‹N@ÿğÇ( H‹Èè0ÛüÿH…ÀM‹åtL‹`@L‰l$@H‹u‡H‹H‹xPH‹Ïèxc HD$@H‰D$0L‰l$(H®K! H‰D$ MOA¿   E‹ÇI‹ÔH‹Îÿ×…Àˆ©  ÿÖÈ( H‹ğH…À„t  H‹|$@H‹H‹ZH‹Ëèc ÇD$(   ÇD$ ÿ  E‹ÏE3ÀH‹ÖH‹ÏÿÓ…Àˆ:  H‹|$@H‹H‹H‹Ëèáb L6±& HK! H‹ÏÿÓI‹^@L‰l$0H‰\$(D‰l$ D‹MsD‹Eoº  H‹ÎÿiÆ( ‹ğH‹ËÿŞÅ( …À„Ø   H‹=ç°& H…ÿtH‹H‹ZH‹Ëèwb H‹ÏÿÓL‰-Ç°& …ö„©   èÚzüÿH‹HèÉıÿHÇE8   L‰e—NÿH‰MŸWÀóE§HÇE·   L‰m¿H‹|$@H‹H‹X H‹Ëèb HUH‹ÏÿÓ…Àx?I‹N@ÿNÆ( H‹ÈèÙüÿH…Àt(I‹N@ÿ7Æ( H‹ÈèwÙüÿL‹ÆE3É‹ÃÊ& H‹H@ÿÉÉ( I‹Îè=WıÿHL$Hèn¯üÿH‹|$@H…ÿtH‹H‹XH‹Ëè¡a H‹ÏÿÓL‰l$@H‹}‡H…ÿtH‹H‹XH‹Ëèa H‹ÏÿÓH‹MH3ÌèjV H‹œ$@  HÄğ   A_A^A]A\_^]ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì H‹Ùèóúÿè)züÿHƒx( uH‹ËèõÿÿHƒÄ [Ã@SHƒì H‹ÙIÇÁ  ÿÿH‹I@E3Àº  ÿöÈ( H‹ËèÎòÿÿH‹K@E3Éº!  EAdHƒÄ [Hÿ%ÒÈ( ÌÌH‹ÄUVWATAUAVAWH¨¸úÿÿHì  HÇD$xşÿÿÿH‰XH‹›% H3ÄH‰…   E‹øD‰D$0L‹òH‹ù3ÛH…Òu3Àé¥  E3ÉE3Àº
+  H‹I@ÿeÈ( H‹ğE3ÉE3ÀAQH‹O@ÿNÈ( I‹ÖH‹,É& èS …À„·  H€² H‰D$@WÀóD$XH‰\$PH‰\$Hfo°= óD$hI‹ÖH‹èÈ& è» H‹ĞHL$@èzI I‹ÖëH‹T$8HL$@èfI H‹T$8LD$8H‹±È& èü€ …À×L‹t$HM…ö„(  M‹nM‹6H…ö„û   L‹Îº
+  A¸   H‹O@ÿŠÇ( H…ÀuL‹Îº  D@H‹O@ÿoÇ( D‹ãL‹Îº
+  A¸   H‹O@ÿTÇ( L‹øM…ÿ„˜   I‹×H‹Ïè6  H…ÀtdÇD$   A¹¸  L…@  3ÒH‹HÿGÀ( H…Àt>ÇD$   A¹¸  LE€3ÒI‹Íÿ%À( H…ÀtHUHP  ÿ¯& …ÀuD`I‹÷M‹Ïº
+  A¸   H‹O@ÿ¼Æ( L‹øE…ä„_ÿÿÿA÷ÜHÀH#ğI‹ÕH‹…Ç& è\ M…ö…İşÿÿD‹|$0HL$@èXêÿÿH…ötzÇ‡ì      L‹Îº  A¸	   H‹O@ÿYÆ( E…ÿt3L‹Îº
+  A¸   H‹O@ÿ<Æ( H…ÀuL‹Îº  D@H‹O@ÿ!Æ( L‹ÎE3Àº  H‹O@ÿÆ( ‰Ÿì   »   E3ÉAQEAH‹O@ÿìÅ( A¹  E3À3ÒH‹O@ÿ·Á( ‹ÃH‹   H3ÌèÆR H‹œ$`  HÄ  A_A^A]A\_^]ÃÌÌÌÌÌÌÌÌÌÌÌH‹ÄH‰XH‰hH‰pH‰x AVHƒì BÕI‹éM‹ğ‹úƒøvú  u,H‹5È«& H…öt H‹H‹X0H‹ËèX] L‹ÍM‹Æ‹×H‹ÎÿÓ3ÀëèîıÿH‹\$0H‹l$8H‹t$@H‹|$HHƒÄ A^ÃÌÌÌH‹ÄH‰XH‰pH‰xL‰p AWHƒì I‹øH‹òL‹ùM…Àt	H…Ò„‰   ‹A ÷Ğ¨tHM…Àt(»ÿÿÿH‹ÖH;ûI‹ÏBßD‹ÃAÁàèq›ıÿ‹ÃH4H+øuØH‹\$0H‹t$8H‹|$@L‹t$HHƒÄ A_ÃM…ÀtàA¾ÿÿÿH‹ÖI;şI‹ÏDB÷A‹ŞÁãD‹Ãè—ıÿ;ÃuA‹ÆJ4¶H+øuÏë­èâlüÿÌ3ÒJè{‡ıÿÌÌÌH‰L$SHƒì0HÇD$ şÿÿÿH‹ÙèM   HQ» H‰ƒ£à   ƒ£ä   H‹è  è¨  Hƒ£Ø   ƒÈÿ‰D$@‰D$DH‹D$@H‰ƒà  H‹ÃHƒÄ0[ÃH‹ÄH‰XH‰hH‰p H‰HWHƒì H‹ùèˆ¨üÿ3íHã³ H‰H™³ H‰‡è   Hãl H‰¯   H‰¯  M
+H‰¯ø   H‰¯ğ   H‰¯  H‰  H‰‡   Hp³ H‰¯8  H‰¯@  H‰¯0  H‰¯(  H‰¯H  H‰P  H‰‡X  Hğ± H‰¯`  Ç‡h     H‰¯p  H‰¯x  H‰¯€  H‰ˆ  H‰¯¨  H‰¯°  H‰¯¸  H‰¯È  H‰‡À  è“^üÿH‹ğH…ÀtbH‹ H‹XH‹ËèĞZ H‹ÎÿÓH‹\$8HƒÀH‹t$HH‰‡Ğ  ‹ÅH‰‡¨  EH‰‡˜  ‰‡¤  H‹ÇH‰l$0H‰¯  ‰¯   H‹l$@HƒÄ _Ã¹@ €èoûÿÌÌÌ@SHƒì H‹ÙèB÷şÿƒ£P   HH¶ Hƒ£X   H‰H‹ÃHƒÄ [ÃHƒì8HÇD$ şÿÿÿH² H‰è`UşÿHƒÄ8ÃÌÌHƒì8HÇD$ şÿÿÿH² H‰èXX HƒÄ8ÃÌÌH‰\$H‰t$WHƒì H‹±Ø  H÷¸ H‰H‹ùH…ötH‹H‹XH‹ËèÁY º   H‹ÎÿÓHè  Hµ H‰èİ÷şÿH‹ÏH‹\$0H‹t$8HƒÄ _é   ÌÌH‹ÄAVHƒì0HÇ@èşÿÿÿH‰XH‰hH‰pH‰x H‹ñHy± H‰Hƒ¹    t:Hè   è< H‹øH…ÀtH‹H‹YH‹Ëè,Y º   H‹ÏÿÓHƒ¾    uÆL‹¶Ğ  ƒÈÿğAÁFøƒèI‹~èH‹H‹XH‹ËèîX IVèH‹ÏÿÓHÀ  H‰¯ H‰èéRüÿHX  è¤şÿÿH   èËâşÿHè   èfşÿÿH‹ÎH‹\$@H‹l$HH‹t$PH‹|$XHƒÄ0A^éweıÿÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùè şÿÿ@öÇtH‹Ë@öÇuè8Wüÿë
+º8   èêúÿH‹ÃH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùèôıÿÿ@öÇtH‹Ë@öÇuèèVüÿë
+º8   èÌéúÿH‹ÃH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùè¬(  @öÇtH‹Ë@öÇuè˜Vüÿë
+ºè   è|éúÿH‹ÃH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùèxıÿÿ@öÇtH‹Ë@öÇuèHVüÿë
+ºH  è,éúÿH‹ÃH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì ‹úH‹Ùè˜ıÿÿ@öÇtH‹Ë@öÇuèøUüÿë
+ºØ  èÜèúÿH‹ÃH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì HÇ² ‹úH‰H‹Ùèõşÿ@öÇtH‹Ë@öÇuèUüÿë
+º`  è‚èúÿH‹ÃH‹\$0HƒÄ _Ã@USVWATAUAVAWHl$ñHì˜   HÇEÏşÿÿÿH‹Ô% H3ÄH‰EÿE·áM‹øD‹êH‹ñ3ÛH…É„´  H9Y@„ª  H‰]ïH‰]÷HMïÿ‰»( ¹   è³TüÿH‰E§H…ÀtH‹ÈèN«şÿL‹ğëL‹óH‹   I‹ƒÃH‹¹È  H‹ÏèöU ‰\$(H‰t$ LMïA¸  PH€C! I‹Îÿ×…À„2  AÇ†è      ‹†   A‰†  Aƒ¦ü    E3ÉE3ÀA‹ÕI‹ÎèÚĞşÿE3íM…ÿ„;  I‹×HM¯èîFüÿfE…ä„é   fD‰m»ŠEwˆE·fD‰e¹HU·HM¿èXµ èYüÿH‹øH…Àu¹@ €è@ûÿÌH‹ H‹XH‹Ëè4U H‹ÏÿÓHƒÀH‰E§HU§HM¿èB· HÏº èºÛ D‹ÀHÀº HM¯è‡¹ûÿH‹U§D‹BğHM¯èv¹ûÿH¬ èŠÛ D‹ÀHp¬ HM¯èW¹ûÿL‹}§ƒÈÿğAÁGøƒèI‹èH‹H‹XH‹Ëè¥T IWèH‹ÏÿÓHM¿è¢´ H‹U¯I‹ÎèVÖşÿL‹}¯ƒÈÿğAÁGøƒèI‹èH‹H‹XH‹Ëè`T IWèH‹ÏÿÓI‹H‹˜à  H‹ËèET E3ÀHU×I‹ÎÿÓWÀóEßHUßI‹N@ÿ_¼( ‹Eç+Eß‰E§‹Eë+Eã‰E«L9®   uH‹E§H‰†¨  Hè   I‹Öèbí  A·Äf÷ØÉ"Mw¶ÑÁâA·ÄĞH   èÒàşÿ‹]…ÛtH‹–   ÿÊHX  èJ” ‰H‹Îè  ¸   ë3ÀH‹MÿH3Ìè‹H HÄ˜   A_A^A]A\_^[]ÃÌÌÌÌÌÌÌH‰\$H‰t$WHƒìPA‹ÁI‹ØH‹òH‹ùH…É„´   Hƒy@ „©   H‹‰Ø  H…É„™   …ÀyH‹I@E3ÉE3Àº  ÿ»( Hƒd$8 D‹ÀƒL$0ÿº   ƒd$( L‹H‹Ø  ƒd$  èü,  H‹Ø  A¹   H‰\$@E3Àƒd$8 ‹Ğƒd$0 ‹ğƒd$( Hƒd$  è	/  …öuH‹H‹™ø  H‹Ëè§R 3ÒH‹ÏÿÓ‹ÆëƒÈÿH‹\$`H‹t$hHƒÄP_ÃÌH…É„|  H‹ÄUWAVHh¡HìÀ   HÇEßşÿÿÿH‰XH‰pH‹ºŒ% H3ÄH‰E7H‹ùHƒy@ „  H‹H‹˜ˆ  H‹Ëè/R H‹ÏÿÓH‹Èè¶ÉüÿL‹ğH…À„ğ  WÀóEçHUçH‹O@ÿ<´( Eçó‡°  H‹×HM·èDyüÿ3öHŸÀ  H…Ût6H9st0H‹ÓHM·è‘üÿH‹ğH…ÛuE3ÀëL‹CE3ÉAQ0I‹N@ÿ¡¹( ëeH‹O@ÿåµ( H‹Èè%ÉüÿE3ÉE3ÀAQ1H‹H@ÿy¹( H‹Èè±‰üÿH‹ØH…Àt/E3ÉL‹@AQ0I‹N@ÿT¹( H‹ÓHM·è˜üÿH‹ğH…Àuè»aüÿÌHU÷H‹MÇÿŒ H…ötH‹ÖHM·èküÿ‹M÷Áá¸VUUU÷é‹ÂÁèĞ‹¬  ;ÑOÊ´  ‰¼  ‹—¨  D‹MïA‹ñ+òÿÎH‹Ÿø   H…ÛtRH‹KH‹[H…Ét?‹‡¼  +‡´  ƒèD‹EëAÿÀÇD$(   ‰D$ D‹Ê‹ÖèvDıÿ‹—¨  +òH…ÛuºD‹MïëèaüÿÌ‹‡´  +‡¼  +EëEó‹UçD+ÊD‹‡¼  D+‡´  DEëÇD$(   ‰D$ I‹ÎèDıÿH‹H‹˜˜  H‹Ëè5P H‹ÏÿÓHM·è.yüÿH‹M7H3ÌèE Lœ$À   I‹[(I‹s0I‹ãA^_]ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‹ÄVWAVHƒì0HÇ@ØşÿÿÿH‰XH‰hH‹ñHs=! HHè.AüÿH‹H‹˜Ø  H‹Ëè³O ƒÏÿD‹ÏE3ÀHT$PH‹ÎÿÓ‹èL‹t$P‹ÏğAÁNøÏ…ÉI‹~èL‹I‹XH‹ËèxO IVèH‹ÏÿÓÇ†”     H‹H‹˜   H‹ËèSO ‹ÕH‹ÎH‹ÃH‹\$XH‹l$`HƒÄ0A^_^HÿàÌÌH‰\$UVWHƒìpH‹…‰% H3ÄH‰D$`H¹è  HcêHƒ§X   H‹Ùƒ§P   H…É„  Hƒy@ „  H‹‰Ø  H…É„ò   èLDıÿH‹‹Ø  L‹ÅE3Éºv  H‹I@ÿ´¶( H‹ÈèDÆüÿH‹ğH…À„½   H‹P@H‹ÏèÜ
+ıÿ‹“œ  H‹ÏèúíşÿH‹‹Ø  LD$PWÀA¹   ‹ÕóD$Pè¨%  WÀHT$@óD$@H‹N@ÿŒ°( ‹L$LAƒÈÿ+L$DE‹È‹D$X3Ò+D$PÇD$0   ‰L$(H‹Î‰D$ è?Dıÿ¾   H‰ŸX  ‰·P  H‹›ø   ëH‹KH‹[H…Ét/3Òè¬<ıÿH…Ûuç‹Æë3ÀH‹L$`H3ÌèÔB H‹œ$    HƒÄp_^]Ãè?^üÿÌÌÌH‰\$WHƒì H‹p  ‹úH÷ØMÀL‰D$Ht6H™X  ƒL$@ÿLL$0ƒd$0 LD$@HT$HH‹Ëè  9|$0tHƒ|$H uÑƒÈÿH‹\$8HƒÄ _Ã‹D$@ëïÌÌH…Ét)Hƒy@ t"H‹‰Ø  H…ÉtH‹I@E3ÉE3Àº  Hÿ%"µ( ƒÈÿÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH…ÉtHƒy@ tH‹‰Ø  H…É…x#  3ÀÃÌ@SHƒì0ƒd$  H‹ÚH…ÉtHƒy@ tH‹‰Ø  H…Ét
+E3Éè>$  ëHa:! H‹Ëè>üÿH‹ÃHƒÄ0[ÃÌÌÌÌÌÌÌÌH‹‘Ø  3ÀH…ÒtH‹B@ÃÌÌÌÌÌÌÌÌÌÌÌÌÌH)³ ÃÌÌÌÌÌÌÌÌH©° ÃH‰\$H‰t$WHƒì L‹YI‹ùI‹ğH‹ÚL‹ÑM…ÛtlH‹
+H…ÉtjHƒùÿu3ÒA9RvI‹ÓH…Éu
+ÿÂA;RrïëOL‹AM…Àu‹A3ÒE‹JA÷ñë	M‹ÓM…ÀuÿÂA;ÑrğL‰‹H‹\$0‰‹AH‹t$8‰HƒÄ _ÃèS\üÿÌèM\üÿÌèG\üÿÌÌÌÌÌÌÌH¡ª ÃÌÌÌÌÌÌÌÌHQ£ ÃÌÌÌÌÌÌÌÌHY§ ÃÌÌÌÌÌÌÌÌH…Ét-Hƒy@ t&H‹‰Ø  H…ÉtH‹I@A¹   IƒÈÿº  Hÿ%^³( ƒÈÿÃÌÌÌÌÌÌÌÌÌÌHù° ÃH‰\$WHƒì E3É3ÒH‹ùEA
+è!>ıÿH‹H‹˜  H‹ËèK H‹ÏÿÓH…ÀtH‹Ïè…øÿÿH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì H‹¹X  H…ÿt1H‹H‹w@H‹˜x  H‹ËèÃJ H‹ÏÿÓH‹Îÿù­( …Àt	H‹ÎÿŒ­( H‹\$0H‹t$8HƒÄ _ÃÌÌÌÌ@UVWAUAVHƒì0HÇD$ şÿÿÿH‰\$h‹úH‹ñƒ¹   „P  H‹H‹˜ğ  H‹ËèVJ H‹ÎÿÓ‹èƒd$` HX  LD$`‹×è‹Œ D‹t$`Aƒşò‚  A½óÿÿÿE;õvsAƒşôt&Aƒşõ…õ  H‹H‹˜€  H‹ËèûI H‹ÎÿÓéÙ  …íˆÑ  H‹H‹˜P  H‹Ëè×I ‹ÕH‹ÎÿÓ…À„°  H‹H‹˜à  H‹Ëè¶I ‹ÕH‹ÎÿÓé’  …íˆŠ  E;õu…íëH‹H‹˜è  H‹Ëè‡I H‹ÎÿÓÿÈ;è„`  E3ÉE3ÀAQH‹N@ÿ`±( H‹H‹˜   H‹ËèRI D‹ÅHT$pH‹ÎÿÓH‹H‹˜  H‹Ëè2I ‹ÕH‹ÎÿÓH‹øƒ¦˜   H‹H‹™à  H‹ËèI ‹ÕH‹ÎÿÓÇ†˜     MÿÍE;õEéH‹H‹˜Ø  H‹ËèáH D‹ÍL‹ÇHT$pH‹ÎÿÓH‹H‹˜ø  H‹Ëè¿H ‹ÕH‹ÎÿÓE3ÉAyD‹ÇW
+H‹N@ÿ°( H‹H‹˜ˆ  H‹ËèH H‹ÎÿÓH‹ÈèÀüÿH…ÀtD‹Ç3ÒH‹H@ÿZ°( H‹E;õu	H‹˜h  ëH‹˜p  H‹ËèNH ‹ÕH‹ÎÿÓH‹t$pƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëè!H HVèH‹ÏÿÓH‹\$hHƒÄ0A^A]_^]ÃÌÌÌH‰\$H‰t$WHƒì L‹‰ğ   H‹ù3öëI‹IM‹	H…ÉtqL9A@tÿÆM…ÉuçH‹ÏèòĞüÿH‹\$0H‹t$8HƒÄ _ÃH‹H‹˜ˆ  H‹Ëè¤G H‹ÏÿÓH‹Èè+¿üÿH…ÀtH‹Èè=ıÿH‹H‹™(  H‹ËèxG ‹ÖH‹ÏÿÓ¸   ë¤èáWüÿÌ@SHƒì H‹ÙèJ¹üÿƒøÿuÀë
+H‹Ëèùûÿÿ3ÀHƒÄ [ÃÌÌÌÌÌÌÌÌÌL‹ÜWHì€   IÇCÈşÿÿÿI‰[H‹z% H3ÄH‰D$pH‹ùH…É„ì   Hƒy@ „á   Hƒ¹Ø   …Ó   IƒcØ Iƒcà IKØÿ)¬( ¹è   èSEüÿH‹ØH‰D$XH…ÀtH‹Èèn“üÿH{› H‰ë3ÛH‰ŸØ  Hƒd$@ ÇD$8   H‰|$0HD$`H‰D$(ÇD$ B PL4! L:0 º   H‹Ëèí´üÿH‹Ø  A¹    E3Àº6  H‹I@ÿ>®( ƒÈÿ‰D$(‰D$ E3ÉLÑ3! 3ÒH‹Ø  è¿  H‹‡Ø  ë3ÀH‹L$pH3Ìè; H‹œ$˜   HÄ€   _ÃÌÌH‰\$H‰t$WHƒì Iƒ  H‹ùH‹H‹˜ğ  H‹ËèÌE H‹ÏÿÓö‡  ‹ğtƒøÿuH‹H‹˜€  H‹Ëè¥E H‹ÏÿÓë…öxH‹H‹˜   H‹ËèˆE ‹ÖH‹ÏÿÓH‹\$0H‹t$8HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì ‹òH‹ùè?·üÿH‹Ÿø   ë+H‹KH‹[…ötƒ¿    u3Àë¸   ‹Ö‰  èÓ3ıÿH…ÛuĞH‹H‹˜ˆ  H‹Ëè E H‹ÏÿÓH‹Èè‡¼üÿH…Àt
+‹ÖH‹Èè 3ıÿH‹O@A¹  E3À3ÒH‹\$0H‹t$8HƒÄ _Hÿ%›¨( ÌÌÌÌÌÌÌÌÌÌÌH‹ÄWHƒì0HÇ@èşÿÿÿH‰XH‰hH‰p H‹êH‹ùH‹H‹˜ğ  H‹Ëè€D H‹ÏÿÓ‹ğ…Àˆ·   H2! H…íHEÕHL$@èÁ5üÿH‹D$@ƒxğ t<H‹H‹˜  H‹Ëè;D LD$@‹ÖH‹ÏÿÓH‹ƒ¿”   t	H‹˜X  ëH‹˜`  ëƒ¿”   tH‹H‹˜à  H‹ËèöC ‹ÖH‹ÏÿÓƒ§”   H‹t$@ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹ËèÃC HVèH‹ÏÿÓH‹\$HH‹l$PH‹t$XHƒÄ0_ÃÌH‰\$H‰t$H‰|$AVHƒì M‹ğH‹ñH…ÒtbHzH…ÿt_H‹H‹˜8  H‹ËèiC H‹WH‹ÎÿÓH‹ø   ëH‹KH‹[H…Ét4º   èü1ıÿH…ÛuäI!H‹\$0H‹t$8H‹|$@HƒÄ A^Ãè™SüÿÌè“SüÿÌèSüÿÌÌÌÌÌÌÌÌÌÌÌÌÌ¸   ÃÌÌÌÌÌÌÌÌÌÌ3ÀHÁÀ  tH‹AÃH‰\$H‰t$H‰|$AVHƒì I‹ğL‹ñH…ÒtEHzH…ÿtBötH‹H‹˜@  H‹Ëè¤B H‹×I‹ÎÿÓ‰G$Hƒ& H‹t$8H‹\$0H‹|$@HƒÄ A^ÃèöRüÿÌèğRüÿÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‹ÄUVWAVAWH‹ìHƒìPHÇEàşÿÿÿH‰XM‹ğL‹úH‹ùèåEüÿH‹ğH…Àu¹@ €è#ûÿÌH‹ H‹XH‹ËèB H‹ÎÿÓHƒÀH‰EØE‹ÇHUØI‹ÎèÇ,şÿH‹UØHMèèÎl ¾   ‰u8LE8H–¨ HMèè— …Àt	‹E8‰‡œ  3Û!]@LE@H¨¨ HMèèë– AƒÎÿ…Àt9]@tºõÿÿÿH‹ÏèÑóÿÿA;ÆDŞƒeH LEHH ¨ HMèè³– …Àtƒ}H tºôÿÿÿH‹ÏèœóÿÿA;ÆuƒËƒeĞ LEĞH¡¨ HMèè|– …Àtƒ}Ğ tºóÿÿÿH‹ÏèeóÿÿA;ÆuƒËƒeÔ LEÔHš¨ HMèèE– …Àtƒ}Ô tºòÿÿÿH‹Ïè.óÿÿA;ÆuƒË…Ût‹ÓH‹Ïè  HMèè6l H‹uØA‹ÆğÁFøAÆ…ÀH‹~èH‹H‹XH‹Ëè§@ HVèH‹ÏÿÓ3ÀH‹œ$€   HƒÄPA_A^_^]ÃÌÌÌÌH‰\$H‰t$WHƒì I‹øH‹ñH…Òt;ƒz(u!‹B$3B ¨tH‹H‹˜H  H‹ËèH@ H‹ÎÿÓHƒ' H‹\$0H‹t$8HƒÄ _Ãè¦PüÿÌÌÌÌÌÌH‹ÄH‰XH‰hH‰pH‰x AVHƒì H‹H‹ñAŠøD·òH‹˜ğ  H‹Ëèï? H‹ÎÿÓA‹Îº   ‹èÿî¥( @„ÿu*…íx&fƒø tfAƒşquH‹H‹˜   H‹Ëè²? ‹ÕH‹ÎÿÓH‹\$0H‹l$8H‹t$@H‹|$HHƒÄ A^ÃÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰l$H‰t$WAVAWHƒì E3ÿH‹òM‰8H‹ùH…Ò„³   AOÿ±¤( fÁèAO$¶Øÿ¤( ŠÓAO
+Ñ½ €  f#ÅD¶ÂDDÃA¶Øÿ|¤( H‹—(  ŠË€Éf#ÅD¶ñA‹ïDDóH…Òt7‹JH‹…Étf9NuÁéD:ñtÿÅëßH‹H‹˜(  H‹ËèË> ‹ÕH‹ÏÿÓëH‹H‹˜0  H‹Ëè°> ·VEŠÆH‹ÏÿÓH‹\$@H‹l$HH‹t$PHƒÄ A_A^_ÃÌÌÌÌÌÌÌH‹ÄH‰XH‰hH‰pH‰x AVHƒì McğA‹éH‹ñƒú	uQH‹¹X  H‹H‹˜è  H‹ËèD> H‹ÏÿÓƒøu.H‹†X  ƒ¸”   tÁåº   LcÍA¸   MÎH‹Îèj¯üÿëH‹Îèø¯üÿH‹\$0H‹l$8H‹t$@H‹|$HHƒÄ A^ÃÌÌÌÌÌHƒì(ƒ¹P   uèïşÿHƒÄ(ÃÌÌÌÌÌÌÌÌÌH‹ÄUWAVHh¡HìĞ   HÇE¯şÿÿÿH‰XH‰pH‹ÿw% H3ÄH‰E7H‹ùH‹ÑHMÇèaeüÿL5ÙŒ& ¾   ƒ=ÍŒ&  uI‹Îèï/  ‰5½Œ& HŸ°  L‹_& H‹ÓH‹MÏÿ" ( ƒ=›Œ&  uI‹Îè½/  ‰5‹Œ& D‹´Œ& D‹©Œ& H‹ÓHMÇèÁ¶ıÿóE·E3ÀAPûHM·ÿ¢( ‹ÖHMÇè}}üÿH‹Ïè•/ıÿ…Àtƒ=:Œ&  uI‹Îè\/  ‰5*Œ& ‹XŒ& ëƒ=Œ&  uI‹Îè=/  ‰5Œ& ‹IŒ& HMÇèœ~üÿE3öH—À  H…ÒtL9rtHMÇèÎ{üÿL‹ğëMH‹O@ÿ¿ ( H‹Èèÿ³üÿE3ÉE3ÀAQ1H‹H@ÿS¤( H‹Èè‹tüÿH…ÀtH‹ĞHMÇèŠ{üÿL‹ğH…Àuè­LüÿÌè×?üÿH‹ğH…Àu¹@ €èıúÿÌH‹ H‹XH‹Ëè	< H‹ÎÿÓHƒÀH‰E§ƒ¿¤   tHU§H‹ÏèË»üÿëH—Ğ  HM§è•œûÿH‹]§‹{ğH‹EÇH‹°Ğ   H‹Îè»; ÇD$ $   LM·D‹ÇH‹ÓHMÇÿÖM…ötI‹ÖHMÇèŞzüÿH‹u§ƒÈÿğÁFøƒèH‹~èH‹H‹XH‹Ëèm; HVèH‹ÏÿÓHMÇèÖdüÿH‹M7H3ÌèJ0 Lœ$Ğ   I‹[(I‹s0I‹ãA^_]ÃÌÌH‰\$WHƒì H‹H‹ùH‹˜ˆ  H‹Ëè; H‹ÏÿÓH‹Èèœ²üÿH…ÀtH‹Èès0ıÿH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$ WHì   H‹/u% H3ÄH‰„$€   A‹ğH‹ÚH‹ùè¦¬üÿH…Ût9H‹KLD$ º\   ÿíş HŸÀ  H‹ËèöpüÿHL$ ÿóş H‹ĞH‹Ëè`oüÿH…ÿu3ÉëH‹O@ÿ¥( …Àt&H‹ÏèÍçÿÿ…ötH‹O@3ÒDBÿ-¢( H‹O@ÿÓ›( H‹Œ$€   H3Ìè#/ Lœ$   I‹[ I‹s(I‹ã_ÃÌÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì H‹òH‹ùH…Òt#H‹ÊèÀ D‹ÀHĞ  H‹ÖèÌ›ûÿƒ§¤   ëÇ¤     HÁĞ  èÍûÿH‹O@A¹  E3À3Òÿx( H‹ÏH‹\$0H‹t$8HƒÄ _éy«üÿÌ@SHƒì H‹Ùèj«üÿH‹ËHƒÄ [éáæÿÿÌÌÌÌÌH…É„›   H‰\$WHƒì@H‹®s% H3ÄH‰D$0H‹ùH‹I@H…Ét_Hƒ¿Ø   tUWÀHT$ óD$ ÿT›( ‹\$(¹-   +\$ ÿ¡( À¹   +Øÿ
+¡( H‹Ø  E3À+Øº  D·ËH‹I@ÿÓ ( H‹L$0H3ÌèÆ- H‹\$XHƒÄ@_ÃÌÌÌÌÌÌÌÌÌÌÌƒ¹P   tƒJ é–ªüÿÌÌÌÌÌÌÌÌÌÌÌÌÌÌ@SHƒì H‹ÙèbÊúÿèyQüÿHƒx( uH‹Ëè&íÿÿHƒÄ [ÃÌÌÌÌÌÌÌÌH‰\$H‰t$ UWAVH‹ìHƒì z  H‹ÚH‹ù…  H‹‰Ø  H…É„   H‹I@E3ÉE3Àº  ÿ ( H‹Èè£¯üÿH…À…Ú   H‹‡Ø  H…Àu3öëH‹p@ÿˆ›( H‹Èèx¯üÿH…ÀtH‹@@H;ğ…¦   H‹Ø  HU0ƒÎÿ‰u(‰u,H‹E(H‰‡à  H‹C$H‰E0H‹I@ÿ…Ÿ( H‹U0LE(H‹Ø  è¡  …ÀˆG  öE(„=  H‹Ø  DNLcÀº,  H‹I@ÿZŸ( ƒà<…  H‹E0H‹O@H‰‡à  ÿòœ( H‹ÈèÊ®üÿ¸   éù   {  …á   ƒÎÿ‰u(‰u,9·à  uH‹E(HÁè 9‡ä  „¼   ÿ°œ( H‹Ø  HU(H‹C$H‰E(H‹I@ÿ»( H‹U(E3ÀH‹Ø  èØ  D‹ğ…ÀxE‹M(+à  èoZ ¹D   ‹Øÿ¶( ;Ø}&‹M,+ä  èPZ ¹E   ‹Øÿ—( ;Ø}¹   ë3É‰u0‰u4H‹E0H‰‡à  …É„'ÿÿÿH‹H‹˜   H‹ËèK6 A‹ÖH‹ÏÿÓéÿÿÿH‹ÓH‹ÏèâüÿH‹\$@H‹t$XHƒÄ A^_]ÃÌÌÌÌÌÌÌÌÌÌÌÌH‰\$H‰t$WHƒì HcòH‹ùH…É„³   Hƒy@ „¨   Hƒ¹Ø   „š   H‹H‹˜ğ  H‹ËèË5 H‹ÏÿÓH‹Ø  3Û;ÆL‹Æº  ”ÃE3ÉH‹I@ÿŸ( …Àt\…ÛtXH‹H‹˜è  H‹Ëè‰5 H‹ÏÿÓ…Àt=H‹H‹˜è  H‹Ëèn5 H‹ÏÿÓ;ğ|ÿÎH‹H‹™ø  H‹ËèQ5 ‹ÖH‹ÏÿÓ¸   ë3ÀH‹\$0H‹t$8HƒÄ _ÃÌÌÌÌÌÌÌÌÌÌÌÌÌH‰\$WHƒì HcúH‹ÙH…ÉtEHƒy@ t>H‹‰Ø  H…Ét2A¸   ‹×E‹Èè   …ÀtH‹‹Ø  L‹ÇE3Éº  H‹I@ÿÈœ( ë3ÀH‹\$0HƒÄ _ÃÌÌÌÌÌÌÌÌÌH‰\$H‰l$ VWAVHƒì ‹B A¾   ÷ĞH‹òH‹ùA„ÆtgH‹QH‹ÎèàtıÿHƒ „—   Hƒ „Œ   3Û9_†   H‹GH‹,Øë!M‹ÆH‹ÕH‹Îè#×ÿÿHUM‹ÆH‹Îè×ÿÿH‹mH…íuÚAŞ;_rÈëGH‹ÎèípıÿH‹èH…Àt7M‹ÆHT$PH‹ÎèáÖÿÿM‹ÆHT$HH‹ÎèÑÖÿÿ‹T$PH‹Ï‹\$Hèt ‰I+îuÉH‹\$@H‹l$XHƒÄ A^_^ÃÌÌÌÌÌÌÌHƒìX3ÀH…Ét4H9A@t.H‹‰Ø  H…Ét"L‰D$@DH‰D$8E3À‰D$0‰D$(H‰D$ èÑ  HƒÄXÃÌÌÌÌÌÌÌÌÌÌÌÌHƒì(H…ÉtHƒy@ tH‹‰Ø  H…ÉtM‹E3Àè‘  HƒÄ(ÃH‹ÄWAVAWHƒì@HÇ@ØşÿÿÿH‰XH‰hH‰p ‹êH‹ùE3öH…É„U  L9q@„K  è´6üÿH‹ğHcklog434ms
 - 163 real restart/PCM/WRITE\_DONE but audible unlock recovery not confirmed
 - native short-sound StopIO ownership audit
 
@@ -1561,7 +1053,4 @@ Nothing Phone \(2\), iPadOS18 Darwin24 local format2 migration and board adaptat
 
 ### è¯æ®
 
-- `source`: [Twelve Chengdong-Yu/pong-\* driver repositories referenced as submodules under drivers/ with original path names.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/.gitmodules)
-- `source`: [Merged native helper/UI/audio/sleep/Sileo/phone/route binaries, frontend,ArmCpu and changed GPU units compiled. Prepared Mesa source reproduces all25 changed source files; current device results remain separately recorded.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6df109b4b5dc706cac660d4f8210dc911dac/migration/ipados18/runtime-fixes-and-build-overlay.md)
-
-</div>
+- `source`: [Twelve Chengdong-Yu/pong-\* driver repositories referenced as submodules under drivers/ with original path names.](https://github.com/xz1c/UniXNU-pong/blob/e0ee6d+l H‰HK3ÒÿÄ¼ …Àuÿ¢¼ ·ÈÉ  €…ÀNÈë3É…ÉyèÇ³úÿH‹ÃHƒÄ0[ÃÌH‹ÄAVHƒì0HÇ@èşÿÿÿH‰XH‰hH‰pH‰x L‹ñH‹q(ƒÍÿ‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹Ëèuò HVèH‹ÏÿÓI‹v ‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹ËèFò HVèH‹ÏÿÓI‹v‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹Ëèò HVèH‹ÏÿÓI‹v‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹Ëèèñ HVèH‹ÏÿÓI‹v‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹Ëè¹ñ HVèH‹ÏÿÓI‹6‹ÅğÁFøÅ…ÀH‹~èH‹H‹XH‹Ëè‹ñ HVèH‹ÏÿÓH‹\$@H‹l$HH‹t$PH‹|$XHƒÄ0A^ÃÌ@SHƒì Hëj H

@@ -1,0 +1,259 @@
+diff --git a/NativeAdrenoPublish.cpp b/NativeAdrenoPublish.cpp
+index 1e9e1ea..f11ca7f 100644
+--- a/NativeAdrenoPublish.cpp
++++ b/NativeAdrenoPublish.cpp
+@@ -1013,253 +1013,7 @@ static volatile uint32_t *noteRows(volatile uint32_t **slot)
+     }
+     return fresh;
+ }
+-IOReturn AGXDeviceUserClient::runTimed(uint32_t method,const void *input,size_t input_size,void *output,size_t output_size,uint64_t *lockWait)
+-{
+-    if(method==NativeGpuTraceMethod) {
+-        if(!input || input_size!=sizeof(NativeGpuTraceRecord) || output_size)return kIOReturnBadArgument;
+-        const auto *record=static_cast<const NativeGpuTraceRecord *>(input);
+-        if(record->event!=GpuTraceThread && record->event!=GpuTraceProblem && record->event!=GpuTraceTurnipPass &&
+-           record->event!=GpuTraceTurnipGmemSide && record->event!=GpuTraceTurnipAttachment)return kIOReturnBadArgument;
+-        native_gpu_trace_record(record->event,proc_selfpid(),record->value,12);
+-        return kIOReturnSuccess;
+-    }
+-
+-    if(method>=NativeAdrenoHandoffBase && method<=NativeAdrenoHandoffLast)
+-        return native_gop_handoff_call(method-NativeAdrenoHandoffBase,current_task(),input,input_size,output,output_size);
+-    if(method==NativeAdrenoExportMethod) {
+-        struct Piece {uint32_t generation,total,offset,bytes;};
+-        char caller[20]={};proc_selfname(caller,sizeof caller);
+-        Piece piece{};
+-        if(input && input_size>=sizeof(piece))memcpy(&piece,input,sizeof(piece));
+-        const bool valid=!output_size && input && input_size>=sizeof(piece) && piece.bytes && piece.bytes<=NativeAdrenoExportMaxPiece &&
+-            input_size==sizeof(piece)+piece.bytes && isRenderServer(caller,sizeof caller);
+-        const int stored=valid && boot_log_export_put?boot_log_export_put(piece.generation,piece.total,piece.offset,
+-            static_cast<const uint8_t *>(input)+sizeof(piece),piece.bytes):-1;
+-        if(stored) {native_adreno_export_stats[1]=native_adreno_export_stats[1]+1;return kIOReturnBadArgument;}
+-        native_adreno_export_stats[0]=native_adreno_export_stats[0]+1;
+-        native_adreno_export_stats[2]=piece.generation;native_adreno_export_stats[3]=piece.total;
+-        return kIOReturnSuccess;
+-    }
+-    if(method==NativeAdrenoMethodBoCpuUnmap && input && input_size==sizeof(NativeAdrenoAbiBoCpuUnmap)) {
+-        /* The view is shared by every CPU mapping of the BO, and dropViews removes all of them. A BO mapped twice (the view cache served 207
+-         * second requests in int-177) lost both mappings at the first unmap, and the other holder's next store hit an unmapped page: the
+-         * render server's crash in the command stream writes of vkCmdCopyBuffer. Only the last lease takes the view down; the earlier
+-         * ones leave their mapping until it, or the client unmaps it itself (IOConnectUnmapMemory64 works on the cached view). */
+-        const uint32_t token=static_cast<const NativeAdrenoAbiBoCpuUnmap *>(input)->token;
+-        IOLockLock(g.lock);
+-        const uint32_t leases=live_?core_->mappingLeases(token):0;
+-        IOLockUnlock(g.lock);
+-        if(leases>1)native_adreno_view_kept=native_adreno_view_kept+1;
+-        else dropViews(token);
+-    }
+-    if(method==NativeAdrenoMethodNote) {
+-        /* Rows for the board's export (BootDiagExport.c, rows G and L): kind, the caller's pid and the record's words. A slot is claimed with
+-         * one atomic add, so processes noting at once never share a row; a reader that laps a writer sees one torn row at worst. */
+-        if(!input || input_size!=sizeof(NativeAdrenoAbiNote) || output_size)return kIOReturnBadArgument;
+-        NativeAdrenoAbiNote note{};
+-        memcpy(&note,input,sizeof(note));
+-        if((note.kind!=NativeAdrenoNotePass && note.kind!=NativeAdrenoNotePipeline) || note.count>NativeAdrenoNoteWords)return kIOReturnBadArgument;
+-        const bool pass=note.kind==NativeAdrenoNotePass;
+-        volatile uint32_t *count=pass?&native_adreno_pass_count:&native_adreno_pipe_count;
+-        volatile uint32_t *rows=noteRows(pass?&native_adreno_pass_log:&native_adreno_pipe_log);
+-        if(!rows)return kIOReturnNoMemory;
+-        const uint32_t n=__atomic_fetch_add(count,1,__ATOMIC_RELAXED);
+-        volatile uint32_t *row=rows+(n%NativeAdrenoNoteRows)*NativeAdrenoNoteRowWords;
+-        row[0]=note.count;row[1]=uint32_t(proc_selfpid());
+-        for(uint32_t i=0;i<NativeAdrenoNoteWords;++i)row[2+i]=i<note.count?note.words[i]:0;
+-        return kIOReturnSuccess;
+-    }
+-    if(method==NativeAdrenoMethodSetPriority) {
+-        /* The GPU priorities this process's Metal queues asked for (MTLGPUPriority numbering): the frontend reports its queues'
+-         * strongest to its device, which forwards it here once. The switch between the two rings takes the foreground value while
+-         * the process renders visible UI and the background one otherwise (the process's GPU role, task_get_gpu_role). */
+-        if(!input || input_size!=sizeof(NativeAdrenoAbiPriority) || output_size)return kIOReturnBadArgument;
+-        NativeAdrenoAbiPriority request{};
+-        memcpy(&request,input,sizeof(request));
+-        if(request.foreground>5 || request.background>5)return kIOReturnBadArgument;
+-        lockTimed(lockWait);
+-        const IOReturn status=live_?core_->setPriority(request.foreground,request.background):kIOReturnNotReady;
+-        unlockTimed(lockWait);
+-        native_adreno_metal_diag.inflight=0;
+-        native_adreno_metal_diag.calls=native_adreno_metal_diag.calls+1;
+-        native_adreno_metal_diag.last_selector=method;
+-        native_adreno_metal_diag.last_status=uint32_t(status);
+-        return status;
+-    }
+-    if(method==NativeAdrenoMethodBoImport) {
+-        /* The pages belong to the task making this call (an external method runs in the caller's context). */
+-        if(!input || input_size!=sizeof(NativeAdrenoAbiBoImport) || !output || output_size!=sizeof(NativeAdrenoAbiBoAllocReply))
+-            return kIOReturnBadArgument;
+-        NativeAdrenoAbiBoImport request{};
+-        memcpy(&request,input,sizeof(request));
+-        NativeAdrenoAbiBoAllocReply reply{};
+-        native_adreno_metal_diag.inflight=method+1;
+-        lockTimed(lockWait);
+-        const IOReturn status=live_?core_->importBo(&request,current_task(),&reply):kIOReturnNotReady;
+-        unlockTimed(lockWait);
+-        native_adreno_metal_diag.inflight=0;
+-        native_adreno_metal_diag.calls=native_adreno_metal_diag.calls+1;
+-        native_adreno_metal_diag.last_selector=method;
+-        native_adreno_metal_diag.last_status=uint32_t(status);
+-        if(!status)memcpy(output,&reply,sizeof(reply));
+-        return status;
+-    }
+-    return runCore(this,method,input,input_size,output,output_size,lockWait);
+-}
+-IOReturn AGXDeviceUserClient::action(OSObject *target,void *,IOExternalMethodArguments *arguments)
+-{
+-    AGXDeviceUserClient *connection=OSDynamicCast(AGXDeviceUserClient,target);
+-    if(!connection || !arguments)return kIOReturnBadArgument;
+-    return connection->run(arguments->selector,arguments->structureInput,arguments->structureInputSize,
+-        arguments->structureOutput,arguments->structureOutputSize);
+-}
+-IOReturn AGXDeviceUserClient::externalMethod(uint32_t selector,IOExternalMethodArguments *arguments,
+-    IOExternalMethodDispatch *,OSObject *target,void *reference)
+-{
+-    if(selector==NativeGpuTraceMethod && arguments)
+-        return run(selector,arguments->structureInput,arguments->structureInputSize,
+-                   arguments->structureOutput,arguments->structureOutputSize);
+-    /* One entry per ABI method; sizes are the exact wire records. */
+-    static const IOExternalMethodDispatch table[]={
+-        {&action,0,0,0,sizeof(NativeAdrenoAbiParams)},
+-        {&action,0,sizeof(NativeAdrenoAbiBoAlloc),0,sizeof(NativeAdrenoAbiBoAllocReply)},
+-        {&action,0,sizeof(NativeAdrenoAbiBoMap),0,sizeof(NativeAdrenoAbiBoMapReply)},
+-        {&action,0,sizeof(NativeAdrenoAbiBoFree),0,0},
+-        {&action,0,sizeof(NativeAdrenoAbiSubmit),0,sizeof(NativeAdrenoAbiSubmitReply)},
+-        {&action,0,sizeof(NativeAdrenoAbiWaitFence),0,0},
+-        {&action,0,0,0,sizeof(NativeAdrenoAbiTimestamp)},
+-        {&action,0,0,0,sizeof(NativeAdrenoAbiStatus)},
+-        {&action,0,sizeof(NativeAdrenoAbiMetadata),0,0},
+-        {&action,0,sizeof(NativeAdrenoAbiMetadata),0,sizeof(NativeAdrenoAbiMetadata)},
+-        {&action,0,sizeof(NativeAdrenoAbiQueue),0,sizeof(NativeAdrenoAbiQueueReply)},
+-        {&action,0,sizeof(NativeAdrenoAbiQueue),0,0},
+-        {&action,0,sizeof(NativeAdrenoAbiBoCpuMap),0,sizeof(NativeAdrenoAbiBoCpuMapReply)},
+-        {&action,0,sizeof(NativeAdrenoAbiBoCpuUnmap),0,0},
+-        {&action,0,0,0,sizeof(NativeAdrenoAbiDeviceInfo)},
+-        {&action,0,sizeof(NativeAdrenoAbiBoImport),0,sizeof(NativeAdrenoAbiBoAllocReply)},
+-        {&action,0,sizeof(NativeAdrenoAbiPriority),0,0},
+-        {&action,0,sizeof(NativeAdrenoAbiNote),0,0}};
+-    native_adreno_metal_diag.ext_entries=native_adreno_metal_diag.ext_entries+1;
+-    if(selector<256)native_adreno_metal_diag.sel_bits[selector>>5]|=1u<<(selector&31);
+-    /* Tunnel. The sandbox resolves a filter policy for this class at open time and then admits only the selectors its profile lists,
+-     * so which selector numbers reach this object is decided outside the driver. A tunnel call carries the real ABI method in its
+-     * first eight bytes and may use ANY admitted selector: {magic, method, payload...} in, the method's exact output out. Method
+-     * 0xffffffff is a probe that only proves the selector was admitted. */
+-    if(arguments && arguments->structureInput && arguments->structureInputSize>=8 &&
+-        static_cast<const uint32_t *>(arguments->structureInput)[0]==NativeAdrenoTunnelMagic) {
+-        const uint32_t *header=static_cast<const uint32_t *>(arguments->structureInput);
+-        if(header[1]==0xffffffffu) {
+-            native_adreno_metal_diag.probes=native_adreno_metal_diag.probes+1;
+-            return kIOReturnSuccess;
+-        }
+-        native_adreno_metal_diag.tunnel_calls=native_adreno_metal_diag.tunnel_calls+1;
+-        const IOReturn tunneled=run(header[1],reinterpret_cast<const uint8_t *>(arguments->structureInput)+8,
+-            arguments->structureInputSize-8,arguments->structureOutput,arguments->structureOutputSize);
+-        native_adreno_metal_diag.ext_status=uint32_t(tunneled);
+-        return tunneled;
+-    }
+-    native_adreno_metal_diag.ext_selector=selector;
+-    native_adreno_metal_diag.ext_in=arguments?arguments->structureInputSize:0xffff;
+-    native_adreno_metal_diag.ext_out=arguments?arguments->structureOutputSize:0xffff;
+-    if(selector<1 || selector>sizeof(table)/sizeof(table[0])) {
+-        native_adreno_metal_diag.ext_status=uint32_t(kIOReturnUnsupported);
+-        return kIOReturnUnsupported;
+-    }
+-    const IOReturn result=IOUserClient::externalMethod(selector,arguments,const_cast<IOExternalMethodDispatch *>(&table[selector-1]),
+-        target?target:this,reference);
+-    native_adreno_metal_diag.ext_status=uint32_t(result);
+-    return result;
+-}
+-/* limit > 0 caps the connections ever granted: a plugin that crashes its host process on every launch (the process respawns and
+- * loads it again) must not be able to keep a system process in a crash loop, so after the cap further opens are refused. */
+-extern "C" IOReturn native_adreno_new_user_client(IOService *provider,task_t owningTask,void *securityID,UInt32 type,
+-    OSDictionary *properties,IOUserClient **handler,unsigned limit)
+-{
+-    if(handler)*handler=nullptr;
+-    if(!handler || !g.published)return kIOReturnNotReady;
+-    /* Progress markers: open types 0x4147xxxx (xxxx nonzero) are not connections. The plugin sends one before and after each step so
+-     * that a sandbox that admits neither selectors nor mapping, or a crash, still leaves a trace of how far it got. */
+-    if((type>>16)==NativeAdrenoPluginOpenType && (type&0xffff)) {
+-        const uint32_t value=type&0xffff,slot=native_adreno_metal_diag.marks_total&15;
+-        /* Text stream into report2, one character per marker: 0x7fff starts a line, 0x70cc appends character cc. It needs no connection,
+-         * so the plugin's Turnip watchdog can report while Turnip itself holds its connection slot. Not counted as markers. */
+-        if(value>=0x8000) {
+-            static unsigned row=48,length;
+-            if(value>=0xC000) {
+-                row=value&0x3f;length=0;
+-                if(row<48)memset(native_adreno_metal_rows[row],0,sizeof(native_adreno_metal_rows[row]));
+-                native_adreno_metal_rows_seq=native_adreno_metal_rows_seq+1;
+-            } else if(row<48) {
+-                const char pair[2]={char((value>>7)&0x7f),char(value&0x7f)};
+-                for(unsigned i=0;i<2;++i)if(pair[i] && length<sizeof(native_adreno_metal_rows[row])-1)native_adreno_metal_rows[row][length++]=pair[i];
+-            }
+-            return kIOReturnUnsupported;
+-        }
+-        if(value>=0x7000 && value<0x8000) {
+-            /* 0x7ffe starts a line in report (GPU7) instead: the Metal bridge's result, after the raw test's line has been read. */
+-            static uint32_t length;
+-            static char *line=native_adreno_metal_diag.report2;
+-            static_assert(sizeof(native_adreno_metal_diag.report)==sizeof(native_adreno_metal_diag.report2),"stream lines");
+-            if(value==0x7fff || value==0x7ffe) {
+-                line=value==0x7fff?native_adreno_metal_diag.report2:native_adreno_metal_diag.report;
+-                /* A line from a process other than the render server goes to that process's own row (native_adreno_client_text): the render server
+-                 * rewrites report2 every ten seconds, so the reason another process's device failed would be gone from it. */
+-                char who[20]={};
+-                proc_selfname(who,sizeof who);
+-                if(value==0x7fff && !isRenderServer(who,sizeof who)) {
+-                    for(auto &entry:native_adreno_client_text) {
+-                        if(!entry.name[0]) strlcpy(entry.name,who,sizeof entry.name);
+-                        if(!strncmp(entry.name,who,sizeof entry.name)) {line=entry.text;break;}
+-                    }
+-                }
+-                memset(line,0,sizeof(native_adreno_metal_diag.report2));length=0;
+-            }
+-            else if(value<0x7100 && length<sizeof(native_adreno_metal_diag.report2)-1) {line[length++]=char(value&0xff);line[length]=0;}
+-            return kIOReturnUnsupported;
+-        }
+-        native_adreno_metal_diag.marks[slot]=value;
+-        native_adreno_metal_diag.marks_total=native_adreno_metal_diag.marks_total+1;
+-        if(value==1) {
+-            memcpy(native_adreno_metal_diag.starter[2],native_adreno_metal_diag.starter[1],17);
+-            memcpy(native_adreno_metal_diag.starter[1],native_adreno_metal_diag.starter[0],17);
+-            proc_selfname(native_adreno_metal_diag.starter[0],17);
+-        }
+-        return kIOReturnUnsupported;
+-    }
+-    shiftName(native_adreno_metal_diag.opener);
+-    AGXDeviceUserClient *connection=new AGXDeviceUserClient;
+-    if(!connection)return kIOReturnNoMemory;
+-    if(!connection->initWithTask(owningTask,securityID,type,properties)) {
+-        connection->release();
+-        native_adreno_metal_diag.bad=native_adreno_metal_diag.bad+1;
+-        return kIOReturnNoResources;
+-    }
+-    /* IOService::newUserClient attaches and starts what it creates (a client without a provider chain is also a reason for the sandbox to
+-     * refuse). Then the two sandbox gates IOServiceOpen would apply afterwards are run here for every opener and logged with the
+-     * process name and open type, so the boot page shows which processes the sandbox lets reach this class and with which type. */
+-    unsigned attach_state=0;
+-    if(provider) {
+-        const bool attached=connection->attach(provider);
+-        attach_state=attached?1:2;
+-        if(attached && !connection->start(provider)) {
+-            connection->detach(provider);
+-            attach_state=3;
+-        }
+-    }
+-    native_adreno_metal_diag.attach_status=attach_state;
+-    const uint32_t macf=uint32_t(mac_iokit_check_open(kauth_cred_get(),connection,type));
+-    uint32_t resolver=0xfeedfeed;
+-    if(gIOUCFilterCallbacks && gIOUCFilterCallbacks->io_filter_resolver) {
+-        io_filter_policy_t policy=0;
+-        const IOReturn resolved=gIOUCFilterCallbacks->io_filter_resolver(owningTask,connection,type,&policy);
+-        resolver=uint32_t(resolved);
+-        if(resolved==kIOReturnSuccess && policy && gIOUCFilterCallbacks->io_filter_release)gIOUCFilterCallbacks->io_filter_release(policy);
+-    }
+-    native_adreno_metal_diag.chk_type=type;
+-    native_adreno_metal_diag.chk_macf=macf;
+-    native_adreno_metal_diag.chk_res=resolver;
+-    {
+-        NativeAdrenoOpenRecord &record=native_adreno_open_log[native_adreno_open_log_count&7];
++IOReturn AGXDtr@VInvalidCertificateHandler@Net@Poco@@VReferenceCounter@3@V?$ReleasePolicy@VInvalidCertificateHandler@Net@Poco@@@3@@3@XZ ?clientPassphraseHandler@SSLManager@Net@Poco@@QAE?AV?$SharedPtr@VPrivateKeyPassphraseHandler@Net@Poco@@VReferenceCounter@3@V?$ReleasePolicy@VPrivateKeyPassphraseHandler@Net@Poco@@@3@@3@XZ ?clone@AddressFamilyMismatchException@Net@Poco@@UBEPAVException@3@XZ ?clone@AmbiguousOptionException@Util@Poco@@UBEPAVException@3@XZ ?clone@ApplicationException@Poco@@UBEPAVException@2@XZ ?clone@AssertionViolationException@Poco@@UBEPAVException@2@XZ ?clone@BadCastException@Poco@@UBEPAVException@2@XZ ?clone@BugcheckException@Poco@@UBEPAVException@2@XZ ?clone@CertificateValidationException@Net@Poco@@UBEPAVException@3@XZ ?clone@CircularReferenceException@Poco@@UBEPAVException@2@XZ ?clone@ConnectionAbortedException@Net@Poco@@UBEPAVException@3@XZ ?clone@ConnectionRefusedException@Net@Poco@@UBEPAVException@3@XZ ?clone@ConnectionResetException@Net@Poco@@UBEPAVException@3@XZ ?clone@CreateFileException@Poco@@UBEPAVException@2@XZ ?clone@CryptoException@Crypto@Poco@@UBEPAVException@3@XZ ?clone@DNSException@Net@Poco@@UBEPAVException@3@XZ ?clone@DOMException@XML@Poco@@UBEPAVException@3@XZ ?clone@DataException@Poco@@UBEPAVException@2@XZ ?clone@DataFormatException@Poco@@UBEPAVException@2@XZ ?clone@DirectoryNotEmptyException@Poco@@UBEPAVException@2@XZ ?clone@DuplicateOptionException@Util@Poco@@UBEPAVException@3@XZ ?clone@EmptyOptionException@Util@Poco@@UBEPAVException@3@XZ ?clone@EventException@XML@Poco@@MBEPAVException@3@XZ ?clone@Exception@Poco@@UBEPAV12@XZ ?clone@ExistsException@Poco@@UBEPAVException@2@XZ ?clone@FTPException@Net@Poco@@UBEPAVException@3@XZ ?clone@FileAccessDeniedException@Poco@@UBEPAVException@2@XZ ?clone@FileException@Poco@@UBEPAVException@2@XZ ?clone@FileExistsException@Poco@@UBEPAVException@2@XZ ?clone@FileNotFoundException@Poco@@UBEPAVException@2@XZ ?clone@FileReadOnlyException@Poco@@UBEPAVException@2@XZ ?clone@HTMLFormException@Net@Poco@@UBEPAVException@3@XZ ?clone@HTTPException@Net@Poco@@UBEPAVException@3@XZ ?clone@HostNotFoundException@Net@Poco@@UBEPAVException@3@XZ ?clone@ICMPException@Net@Poco@@UBEPAVException@3@XZ ?clone@ICMPFragmentationException@Net@Poco@@UBEPAVException@3@XZ ?clone@IOException@Poco@@UBEPAVException@2@XZ ?clone@IllegalStateException@Poco@@UBEPAVException@2@XZ ?clone@IncompatibleOptionsException@Util@Poco@@UBEPAVException@3@XZ ?clone@InterfaceNotFoundException@Net@Poco@@UBEPAVException@3@XZ ?clone@InvalidAccessException@Poco@@UBEPAVException@2@XZ ?clone@InvalidAddressException@Net@Poco@@UBEPAVException@3@XZ ?clone@InvalidArgumentException@Poco@@UBEPAVException@2@XZ ?clone@InvalidArgumentException@Util@Poco@@UBEPAVException@3@XZ ?clone@InvalidCertificateException@Net@Poco@@UBEPAVException@3@XZ ?clone@InvalidSocketException@Net@Poco@@UBEPAVException@3@XZ ?clone@JSONException@JSON@Poco@@UBEPAVException@3@XZ ?clone@JSONTemplateException@JSON@Poco@@UBEPAVException@3@XZ ?clone@JWTException@JWT@Poco@@UBEPAVException@3@XZ ?clone@LibraryAlreadyLoadedException@Poco@@UBEPAVException@2@XZ ?clone@LibraryLoadException@Poco@@UBEPAVException@2@XZ ?clone@LogicException@Poco@@UBEPAVException@2@XZ ?clone@MessageException@Net@Poco@@UBEPAVException@3@XZ ?clone@MissingArgumentException@Util@Poco@@UBEPAVException@3@XZ ?clone@MissingOptionException@Util@Poco@@UBEPAVException@3@XZ ?clone@MultipartException@Net@Poco@@UBEPAVException@3@XZ ?clone@NTPException@Net@Poco@@UBEPAVException@3@XZ ?clone@NetException@Net@Poco@@UBEPAVException@3@XZ ?clone@NoAddressFoundException@Net@Poco@@UBEPAVException@3@XZ ?clone@NoMessageException@Net@Poco@@UBEPAVException@3@XZ ?clone@NoPermissionException@Poco@@UBEPAVException@2@XZ ?clone@NoThreadAvailableException@Poco@@UBEPAVException@2@XZ ?clone@NotAuthenticatedException@Net@Poco@@UBEPAVException@3@XZ ?clone@NotFoundException@Poco@@UBEPAVException@2@XZ ?clone@NotImplementedException@Poco@@UBEPAVException@2@XZ ?clone@NullPointerException@Poco@@UBEPAVException@2@XZ ?clone@NullValueException@Poco@@UBEPAVException@2@XZ ?clone@OpenFileException@Poco@@UBEPAVException@2@XZ ?clone@OpenSSLException@Crypto@Poco@@UBEPAVException@3@XZ ?clone@OptionException@Util@Poco@@UBEPAVException@3@XZ ?clone@OutOfMemoryException@Poco@@UBEPAVException@2@XZ ?clone@POP3Exception@Net@Poco@@UBEPAVException@3@XZ ?clone@ParseException@JWT@Poco@@UBEPAVException@3@XZ ?clone@PathNotFoundException@Poco@@UBEPAVException@2@XZ ?clone@PathSyntaxException@Poco@@UBEPAVException@2@XZ ?clone@PoolOverflowException@Poco@@UBEPAVException@2@XZ ?clone@PropertyNotSupportedException@Poco@@UBEPAVException@2@XZ ?clone@ProtocolException@Poco@@UBEPAVException@2@XZ ?clone@RangeException@Poco@@UBEPAVException@2@XZ ?clone@ReadFileException@Poco@@UBEPAVException@2@XZ ?clone@RegularExpressionException@Poco@@UBEPAVException@2@XZ ?clone@RuntimeException@Poco@@UBEPAVException@2@XZ ?clone@SAXException@XML@Poco@@UBEPAVException@3@XZ ?clone@SAXNotRecognizedException@XML@Poco@@UBEPAVException@3@XZ ?clone@SAXNotSupportedException@XML@Poco@@UBEPAVException@3@XZ ?clone@SAXParseException@XML@Poco@@UBEPAVException@3@XZ ?clone@SMTPException@Net@Poco@@UBEPAVException@3@XZ ?clone@SSLConnectionUnexpectedlyClosedException@Net@Poco@@UBEPAVException@3@XZ ?clone@SSLContextException@Net@Poco@@UBEPAVException@3@XZ ?clone@SSLException@Net@Poco@@UBEPAVException@3@XZ ?clone@ServiceNotFoundException@Net@Poco@@UBEPAVException@3@XZ ?clone@SignalException@Poco@@UBEPAVException@2@XZ ?clone@SignatureException@JWT@Poco@@UBEPAVException@3@XZ ?clone@SignatureGenerationException@JWT@Poco@@UBEPAVException@3@XZ ?clone@SignatureVerificationException@JWT@Poco@@UBEPAVException@3@XZ ?clone@SyntaxException@Poco@@UBEPAVException@2@XZ ?clone@SystemException@Poco@@UBEPAVException@2@XZ ?clone@TimeoutException@Poco@@UBEPAVException@2@XZ ?clone@TooManyURIRedirectsException@Poco@@UBEPAVException@2@XZ ?clone@URISyntaxException@Poco@@UBEPAVException@2@XZ ?clone@UnallowedAlgorithmException@JWT@Poco@@UBEPAVException@3@XZ ?clone@UnexpectedArgumentException@Util@Poco@@UBEPAVException@3@XZ ?clone@UnhandledException@Poco@@UBEPAVException@2@XZ ?clone@UnknownOptionException@Util@Poco@@UBEPAVException@3@XZ ?clone@UnknownURISchemeException@Poco@@UBEPAVException@2@XZ ?clone@UnsupportedAlgorithmException@JWT@Poco@@UBEPAVException@3@XZ ?clone@UnsupportedFamilyException@Net@Poco@@UBEPAVException@3@XZ ?clone@UnsupportedRedirectException@Net@Poco@@UBEPAVException@3@XZ ?clone@WebSocketException@Net@Poco@@UBEPAVException@3@XZ ?clone@WriteFileException@Poco@@UBEPAVException@2@XZ ?clone@XMLException@XML@Poco@@UBEPAVException@3@XZ ?clone@ZipException@Zip@Poco@@UBEPAVException@3@XZ ?clone@ZipManipulationException@Zip@Poco@@UBEPAVException@3@XZ ?cloneNode@AbstractNode@XML@Poco@@UBEPAVNode@23@_N@Z ?close@AsyncChannel@Poco@@UAEXXZ ?close@Base32EncoderBuf@Poco@@QAEHXZ ?close@Base32EncoderIOS@Poco@@QAEHXZ ?close@Base64EncoderBuf@Poco@@QAEHXZ ?close@Base64EncoderIOS@Poco@@QAEHXZ ?close@Channel@Poco@@UAEXXZ ?close@Compress@Zip@Poco@@QAE?AVZipArchive@23@XZ ?close@CryptoOutputStream@Crypto@Poco@@QAEXXZ ?close@CryptoStreamBuf@Crypto@Poco@@QAEXXZ ?close@DecryptingOutputStream@Crypto@Poco@@QAEXXZ ?close@DeflatingOutputStream@Poco@@QAEHXZ ?close@DeflatingStreamBuf@Poco@@QAEHXZ ?close@DigestBuf@Poco@@QAEXXZ ?close@DigestOutputStream@Poco@@QAEXXZ ?close@EncryptingOutputStream@Crypto@Poco@@QAEXXZ ?close@EventLogChannel@Poco@@UAEXXZ ?close@FIFOIOS@Poco@@QAEXXZ ?close@FTPClientSession@Net@Poco@@QAEXXZ ?close@FileChannel@Poco@@UAEXXZ ?close@FileIOS@Poco@@QAEXXZ ?close@FileStreamBuf@Poco@@QAE_NXZ ?close@FormattingChannel@Poco@@UAEXXZ ?close@HTTPChunkedStreamBuf@Net@Poco@@QAEXXZ ?close@HTTPSession@Net@Poco@@IAEXXZ ?close@HTTPStreamBuf@Net@Poco@@QAEXXZ ?close@HexBinaryEncoderBuf@Poco@@QAEHXZ ?close@HexBinaryEncoderIOS@Poco@@QAEHXZ ?close@InflatingOutputStream@Poco@@QAEHXZ ?close@InflatingStreamBuf@Poco@@QAEHXZ ?close@MailIOS@Net@Poco@@QAEXXZ ?close@MailStreamBuf@Net@Poco@@QAEXXZ ?close@MultipartWriter@Net@Poco@@QAEXXZ ?close@POP3ClientSession@Net@Poco@@QAEXXZ ?close@PartialOutputStream@Zip@Poco@@QAEXXZ ?close@PartialStreamBuf@Zip@Poco@@QAEXXZ ?close@Pipe@Poco@@QAEXW4CloseMode@12@@Z ?close@PipeIOS@Poco@@QAEXXZ ?close@PipeStreamBuf@Poco@@QAEXXZ ?close@QuotedPrintableEncoderBuf@Net@Poco@@QAEHXZ ?close@QuotedPrintableEncoderIOS@Net@Poco@@QAEHXZ ?close@RemoteSyslogChannel@Net@Poco@@UAEXXZ ?close@RemoteSyslogListener@Net@Poco@@UAEXXZ ?close@SMTPChannel@Net@Poco@@UAEXXZ ?close@SMTPClientSession@Net@Poco@@QAEXXZ ?close@SecureServerSocketImpl@Net@Poco@@UAEXXZ ?close@SecureSocketImpl@Net@Poco@@QAEXXZ ?close@SecureStreamSocketImpl@Net@Poco@@UAEXXZ ?close@SharedMemoryImpl@Poco@@IAEXXZ ?close@SimpleFileChannel@Poco@@UAEXXZ ?close@Socket@Net@Poco@@QAEXXZ ?close@SocketIOS@Net@Poco@@QAEXXZ ?close@SocketImpl@Net@Poco@@UAEXXZ ?close@SplitterChannel@Poco@@UAEXXZ ?close@WebSocketImpl@Net@Poco@@UAEXXZ ?close@WinRegistryKey@Util@Poco@@IAEXXZ ?close@WinService@Util@Poco@@ABEXXZ ?close@ZipOutputStream@Zip@Poco@@QAEXAA_K@Z ?close@ZipStreamBuf@Zip@Poco@@QAEXAA_K@Z ?closeHandle@ProcessHandleImpl@Poco@@QAEXXZ ?closeRead@PipeImpl@Poco@@QAEXXZ ?closeStartTag@XMLWriter@XML@Poco@@IAEXXZ ?closeWrite@PipeImpl@Poco@@QAEXXZ ?code@DOMException@XML@Poco@@QBEGXZ ?code@EventException@XML@Poco@@QBEGXZ ?code@Exception@Poco@@QBEHXZ ?collect@Glob@Poco@@KAXABVPath@2@00ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$set@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@5@H@Z ?collect@ThreadPool@Poco@@QAEXXZ ?collectGarbage@Document@XML@Poco@@QAEXXZ ?column@XMLStreamParser@XML@Poco@@QBE_KXZ ?column@XMLStreamParserException@XML@Poco@@QBE_KXZ ?comma@PrintHandler@JSON@Poco@@QAEXXZ ?commandName@Application@Util@Poco@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ ?commandPath@Application@Util@Poco@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ ?comment@DOMBuilder@XML@Poco@@MAEXQBDHH@Z ?comment@WhitespaceFilter@XML@Poco@@UAEXQBDHH@Z ?comment@XMLWriter@XML@Poco@@UAEXQBDHH@Z ?commit@ZipManipulator@Zip@Poco@@QAE?AVZipArchive@23@XZ ?commonName@X509Certificate@Crypto@Poco@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ ?compare@UUID@Poco@@IBEHABV12@@Z ?completeHandshake@SecureSocketImpl@Net@Poco@@QAEHXZ ?completeHandshake@SecureStreamSocket@Net@Poco@@QAEHXZ ?completeHandshake@SecureStreamSocketImpl@Net@Poco@@QAEHXZ ?completeHandshake@WebSocket@Net@Poco@@KAPAVWebSocketImpl@23@AAVHTTPClientSession@23@AAVHTTPResponse@23@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z ?compress@ArchiveStrategy@Poco@@QAEX_N@Z ?compress@ZipManipulator@Zip@Poco@@AAE?AVZipArchive@23@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z ?computeAccept@WebSocket@Net@Poco@@KA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV45@@Z ?computeDaytime@DateTime@Poco@@IAEXXZ ?computeGregorian@DateTime@Poco@@IAEXN@Z ?condense@Stringifier@JSON@Poco@@SAXABVVar@Dynamic@3@AAV?$basic_ostream@DU?$char_traits@D@std@@@std@@H@Z ?config@Application@Util@Poco@@QBEAAVLayeredConfiguration@23@XZ ?config@Option@Util@Poco@@QBE?AV?$AutoPtr@VAbstractConfiguration@Util@Poco@@@3@XZ ?config@Path@Poco@@SA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ ?config@WinService@Util@Poco@@ABEPAU_QUERY_SERVICE_CONFIGW@@XZ ?configHome@Path@Poco@@SA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ ?configHomeImpl@PathImpl@Poco@@SA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ ?configImpl@PathImpl@Poco@@SA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ ?configPtr@Application@Util@Poco@@QBE?AV?$AutoPtr@VLayeredConfiguration@Util@Poco@@@3@XZ ?configure@LoggingConfigurator@Util@Poco@@QAEXV?$AutoPtr@VAbstractConfiguration@Util@Poco@@@3@@Z ?configureChannel@LoggingConfigurator@Util@Poco@@AAEXV?$AutoPtr@VChannel@Poco@@@3@V?$AutoPtr@VAbstractConfiguration@Util@Poco@@@3@@Z ?configureChannels@LoggingConfigurator@Util@Poco@@AAEXV?$AutoPtr@VAbstractConfiguration@Util@Poco@@@3@@Z ?configureFormatters@LoggingConfigurator@Util@Poco@@AAEXV?$AutoPtr@VAbstractConfiguration@Util@Poco@@@3@@Z ?configureLogger@LoggingConfigurator@Util@Poco@@AAEXV?$AutoPtr@VAbstractConfiguration@Util@Poco@@@3@@Z ?configureLoggers@LoggingConfigurator@Util@Poco@@AAEXV?$AutoPtr@VAbstractConfiguration@Util@Poco@@@3@@Z ?connect@DatagramSocket@Net@Poco@@QAEXABVSocketAddress@23@@Z ?connect@HTTPSClientSession@Net@Poco@@MAEXABVSocketAddress@23@@Z ?connect@HTTPSession@Net@Poco@@MAEXABVSocketAddress@23@@Z ?connect@RawSocket@Net@Poco@@QAEXABVSocketAddress@23@@Z ?connect@SecureServerSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connect@SecureServerSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@ABVTimespan@3@@Z ?connect@SecureSocketImpl@Net@Poco@@QAEXABVSocketAddress@23@ABVTimespan@3@_N@Z ?connect@SecureSocketImpl@Net@Poco@@QAEXABVSocketAddress@23@_N@Z ?connect@SecureStreamSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connect@SecureStreamSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@ABVTimespan@3@@Z ?connect@SocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connect@SocketImpl@Net@Poco@@UAEXABVSocketAddress@23@ABVTimespan@3@@Z ?connect@StreamSocket@Net@Poco@@QAEXABVSocketAddress@23@@Z ?connect@StreamSocket@Net@Poco@@QAEXABVSocketAddress@23@ABVTimespan@3@@Z ?connect@WebSocket@Net@Poco@@KAPAVWebSocketImpl@23@AAVHTTPClientSession@23@AAVHTTPRequest@23@AAVHTTPResponse@23@AAVHTTPCredentials@23@@Z ?connect@WebSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connect@WebSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@ABVTimespan@3@@Z ?connectNB@SecureServerSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connectNB@SecureSocketImpl@Net@Poco@@QAEXABVSocketAddress@23@@Z ?connectNB@SecureStreamSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connectNB@SocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connectNB@StreamSocket@Net@Poco@@QAEXABVSocketAddress@23@@Z ?connectNB@WebSocketImpl@Net@Poco@@UAEXABVSocketAddress@23@@Z ?connectSSL@SecureSocketImpl@Net@Poco@@IAEX_N@Z ?connectSSL@SecureStreamSocketImpl@Net@Poco@@IAEXXZ ?connected@HTTPSession@Net@Poco@@QBE_NXZ ?constantTimeEquals@DigestEngine@Poco@@SA_NABV?$vector@EV?$allocator@E@std@@@std@@0@Z ?containsWildcards@X509Certificate@Net@Poco@@KA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z ?content@Var@Dynamic@Poco@@ABEPAVVarHolder@23@XZ ?content@XMLStreamParser@XML@Poco@@QAEXUContent@23@@Z ?content@XMLStreamParser@XML@Poco@@QBE?AUContent@23@XZ ?contentTransferEncodingToString@MailMessage@Net@Poco@@KAABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@W4ContentTransferEncoding@123@@Z ?contentTypeWithBoundary@MultipartSource@Net@Poco@@KA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV45@@Z ?context@SecureServerSocket@Net@Poco@@QBE?AV?$AutoPtr@VContext@Net@Poco@@@3@XZ ?context@SecureServerSocketImpl@Net@Poco@@QBE?AV?$AutoPtr@VContext@Net@Poco@@@3@XZ ?context@SecureSocketImpl@Net@Poco@@QBE?AV?$AutoPtr@VContext@Net@Poco@@@3@XZ ?context@SecureStreamSocket@Net@Poco@@QBE?AV?$AutoPtr@VContext@Net@Poco@@@3@XZ ?context@SecureStreamSocketImpl@Net@Poco@@QBE?AV?$AutoPtr@VContext@Net@Poco@@@3@XZ ?convert@ASCIIEncoding@Poco@@UBEHHPAEH@Z ?convert@ASCIIEncoding@Poco@@UBEHPBE@Z ?convert@Latin1Encoding@Poco@@UBEHHPAEH@Z ?convert@Latin1Encoding@Poco@@UBEHPBE@Z ?convert@Latin2Encoding@Poco@@UBEHHPAEH@Z ?convert@Latin2Encoding@Poco@@UBEHPBE@Z ?convert@Latin9Encoding@Poco@@UBEHHPAEH@Z ?convert@Latin9Encoding@Poco@@UBEHPBE@Z ?convert@ParserEngine@XML@Poco@@KAHPAXPBD@Z ?convert@TextConverter@Poco@@QAEHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV34@@Z ?convert@TextConverter@Poco@@QAEHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV34@P6AHH@Z@Z ?convert@TextConverter@Poco@@QAEHPBXHAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z ?convert@TextConverter@Poco@@QAEHPBXHAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@P6AHH@Z@Z ?convert@TextEncoding@Poco@@UBEHHPAEH@Z ?convert@TextEncoding@Poco@@UBEHPBE@Z ?convert@UTF16Encoding@Poco@@UBEHHPAEH@Z ?convert@UTF16Encoding@Poco@@UBEHPBE@Z ?convert@UTF32Encoding@Poco@@UBEHHPAEH@Z ?convert@UTF32Encoding@Poco@@UBEHPBE@Z ?convert@UTF8Encoding@Poco@@UBEHHPAEH@Z ?convert@UTF8Encoding@Poco@@UBEHPBE@Z ?convert@UnicodeConverteenoOpenRecord &record=native_adreno_open_log[native_adreno_open_log_count&7];
+         proc_selfname(record.name,sizeof(record.name));
+         record.type=type;record.macf=macf;record.res=resolver;record.attach=attach_state;record.foreign=type!=NativeAdrenoPluginOpenType;
+         native_adreno_open_log_count=native_adreno_open_log_count+1;

@@ -43,7 +43,12 @@ def build(ctx, modules, uefi, edk2, target='DEBUG'):
             env=dict(os.environ, UNIXNU_UEFI=str(uefi), UNIXNU_DEVICE=str(ctx.device)), log_file=ctx.logs / 'firmware-preflight.log')
     defines = {'FD_BASE': hex(base), 'FD_SIZE': hex(size), 'FD_BLOCKS': str(size // 0x1000)}
     defines.update({key: str(value) for key, value in fw.get('defines', {}).items()})
-    fields = {'uefi': str(uefi), 'edk2': str(edk2), 'tree': str(ctx.tree)}
+    # Canonical board.toml files use {mu_plus}/{mu_oem_sample} for the two
+    # EDK2 packages that live inside the Mu-Silicium checkout. Resolve them
+    # to the checkout paths so docs and builds agree.
+    fields = {'uefi': str(uefi), 'edk2': str(edk2), 'tree': str(ctx.tree),
+              'mu_plus': str(uefi / 'Common/Mu'),
+              'mu_oem_sample': str(uefi / 'Common/Mu_OEM_Sample')}
     packages = ':'.join(item.format(**fields) for item in fw['packages'])
     tools = edk2 / 'BaseTools'
     if not (tools / 'Source/C/bin/GenFw').is_file():
@@ -70,7 +75,10 @@ def build(ctx, modules, uefi, edk2, target='DEBUG'):
             run(['git', '-C', edk2, 'apply', '--check', path])
             run(['git', '-C', edk2, 'apply', path])
             applied.append(path)
-        command = ['build', '-p', fw['dsc'], '-a', 'AARCH64', '-b', target, '-t', 'CLANGPDB', '-n', str(ctx.jobs)]
+        # hawaii board.toml pins fd to {target}_CLANGDWARF; honor it instead of
+        # the historical core default. Other boards keep their fd path.
+        toolchain = 'CLANGDWARF' if 'CLANGDWARF' in fw.get('fd', '') else 'CLANGPDB'
+        command = ['build', '-p', fw['dsc'], '-a', 'AARCH64', '-b', target, '-t', toolchain, '-n', str(ctx.jobs)]
         for key, value in defines.items():
             command += ['-D', f'{key}={value}']
         run(command, cwd=uefi, env=env, log_file=ctx.logs / 'firmware.log')
